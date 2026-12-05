@@ -30,7 +30,7 @@ Bạn có thể tải file **`funnygame-ios.ipa`** trực tiếp từ [GitHub Re
 ## Cách 2: Cài trên trình duyệt Orion (Không cần máy tính, không cần ký IPA)
 
 1. Cài **Orion Browser by Kagi** từ App Store trên iPhone/iPad.
-2. Tải file `dist/funnygame-mobile-v2.4.15.zip` về iPhone.
+2. Tải file `dist/funnygame-mobile-v2.4.16.zip` về iPhone.
 3. Mở **Orion** → bấm `⋯` → **Extensions** → **`+`** → **Install from file** → chọn file `.zip`.
 4. Mở `m.youtube.com` và bấm nút **Chặn QC** ở góc màn hình để kích hoạt Key.
 

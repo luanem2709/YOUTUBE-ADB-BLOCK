@@ -279,7 +279,7 @@
             return {
                 name: I18N_MAP.extName,
                 description: I18N_MAP.extDescription,
-                version: window.__FG_IOS_VERSION__ || "2.4.15",
+                version: window.__FG_IOS_VERSION__ || "2.4.16",
                 manifest_version: 3,
             };
         },

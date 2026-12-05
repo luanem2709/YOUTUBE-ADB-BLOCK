@@ -77,7 +77,7 @@ function buildEmbeddedPage(pageFile, unlocked = true) {
     <script>
         window.__FG_IOS_INITIAL_STORAGE__ = ${JSON.stringify(demoStorage)};
         window.__FG_IOS_INITIAL_SESSION__ = { sessionBlocked: 18 };
-        window.__FG_IOS_VERSION__ = "2.4.15";
+        window.__FG_IOS_VERSION__ = "2.4.16";
         window.__FG_IOS_MAIN_URL__ = "https://m.youtube.com/watch?v=4jjOH2FR6-E";
         window.__FG_IOS_LOGO_DATA_URL__ = "${squircleLogoUrl}";
         window.__FG_IOS_ICON_DATA_URL__ = "${squircleLogoUrl}";
@@ -663,7 +663,7 @@ const previewHtml = `<!DOCTYPE html>
                     </div>
 
                     <div class="ytm-body">
-                        <div class="ytm-video-title">Tuyển tập Nhạc Chill Không Quảng Cáo — FUNNYGAME iOS v2.4.15</div>
+                        <div class="ytm-video-title">Tuyển tập Nhạc Chill Không Quảng Cáo — FUNNYGAME iOS v2.4.16</div>
                         <div class="ytm-meta">1,8 Tr lượt xem · Đã chặn 128 quảng cáo trên iPhone của bạn</div>
                         <div class="ytm-feature-pills">
                             <span class="ytm-pill active">⏭️ Nhảy tới đoạn hay nhất</span>

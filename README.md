@@ -1,6 +1,6 @@
 # FUNNYGAME — Chặn Quảng Cáo YouTube & Spotify
 
-**v2.4.15** · Extension Chrome / Mobile / Safari (Manifest V3) · Giao diện tiếng Việt · **LuanEm2709**
+**v2.4.16** · Extension Chrome / Mobile / Safari (Manifest V3) · Giao diện tiếng Việt · **LuanEm2709**
 
 Chặn quảng cáo trên **YouTube** (thường, Shorts, Music, mobile web) và **Spotify Web Player**. Cần **Key authentic** để kích hoạt.
 
@@ -104,7 +104,7 @@ Extension tự nâng cấp khi có bản mới (qua `release/update.xml` + CRX).
 
 ### 2. Trình duyệt Android hỗ trợ Extension (Lemur, Quetta, Yandex)
 
-Chạy lệnh đóng gói bản điện thoại (`dist/funnygame-mobile-v2.4.15.zip`):
+Chạy lệnh đóng gói bản điện thoại (`dist/funnygame-mobile-v2.4.16.zip`):
 ```bash
 node scripts/build-mobile.js
 ```
@@ -115,7 +115,7 @@ Tải `funnygame-ios.ipa` từ [GitHub Releases](https://github.com/luanem2709/Y
 
 ### 4. Bộ nguồn Safari iOS (Xcode / Web Extension)
 
-Chạy lệnh tạo bộ nguồn Safari (`dist/funnygame-safari-source-v2.4.15.zip`):
+Chạy lệnh tạo bộ nguồn Safari (`dist/funnygame-safari-source-v2.4.16.zip`):
 ```bash
 node scripts/build-safari-source.js
 ```

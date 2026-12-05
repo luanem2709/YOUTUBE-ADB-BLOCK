@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## [2.4.16] — 2026-12-06
+
+### Phát hành extension PC (CRX) — nguyên nhân quảng cáo vẫn hiện vài giây trên PC
+- **CRX trên GitHub (`release/funnygame.crx`) vẫn là bản cũ 2.4.15 build ngày 06/11**, nên Chrome trên PC (cài qua policy force-install từ `release/update.xml`) **chưa bao giờ nhận** các sửa quảng cáo gần đây: bỏ chờ GRACE 1,5s, seek sau 80ms, ẩn đồng hồ quảng cáo, lớp chặn mạng có cầu chì. Các sửa này chỉ nằm trong mã nguồn / app iPhone.
+- Bản 2.4.16 đóng gói lại CRX từ mã mới (cùng khóa `build/ext.pem` → cùng ID `ofmhoggnlfaighchkdbeagdmdeaoolib`) và nâng `update.xml` lên 2.4.16 để Chrome tự cập nhật. Đồng bộ số phiên bản: package.json, manifest.json, README, app iOS, IOS-INSTALL.md.
+- Tổng hợp thay đổi từ các mục "Chưa phát hành" bên dưới: bảng iPhone nửa màn hình + nhóm gập, gộp YouTube/YT Music, rút ngắn quảng cáo (≈0,3–0,6s), lớp chặn mạng `/player` + cầu chì (lỗi hiện rõ + đứng hình 15s), canary hằng ngày, IPA đăng lên Releases.
+
 ## [Chưa phát hành] — Cầu chì bắt đứng hình, seek sớm hơn, chụp ảnh Simulator
 
 ### Thêm / sửa

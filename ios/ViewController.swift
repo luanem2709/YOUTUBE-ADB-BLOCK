@@ -525,7 +525,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKSc
         return """
         window.__FG_IOS_INITIAL_STORAGE__ = \(localJson);
         window.__FG_IOS_INITIAL_SESSION__ = \(sessionJson);
-        window.__FG_IOS_VERSION__ = "2.4.15";
+        window.__FG_IOS_VERSION__ = "2.4.16";
         window.__FG_IOS_MAIN_URL__ = "\(safeMainUrl)";
         window.__FG_IOS_LOGO_DATA_URL__ = "\(logoDataUrl)";
         window.__FG_IOS_YT_LOGO_DATA_URL__ = "\(ytLogoDataUrl)";
@@ -992,7 +992,7 @@ class ViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKSc
         default: idiom = "other"
         }
         DiagLog.shared.record("app_launch")
-        DiagLog.shared.record("env", ["os": osParts.joined(separator: "."), "idiom": idiom, "app": "2.4.15"])
+        DiagLog.shared.record("env", ["os": osParts.joined(separator: "."), "idiom": idiom, "app": "2.4.16"])
     }
 
     private func tabIndex(for webView: WKWebView?) -> Int? {
@@ -1837,7 +1837,7 @@ final class DiagLog {
         let enabled = isEnabled ? "bat" : "tat"
         queue.async { [weak self] in
             let lines = self?.entries ?? []
-            let header = "FUNNYGAME chẩn đoán v1\napp=2.4.15 os=\(os) idiom=\(idiom) ghi=\(enabled) so_su_kien=\(lines.count)\n"
+            let header = "FUNNYGAME chẩn đoán v1\napp=2.4.16 os=\(os) idiom=\(idiom) ghi=\(enabled) so_su_kien=\(lines.count)\n"
                 + "Không chứa địa chỉ video, key, IP hay mã thiết bị. Chỉ lưu trên máy này.\n---\n"
             let text = header + lines.joined(separator: "\n") + "\n"
             DispatchQueue.main.async { completion(text) }

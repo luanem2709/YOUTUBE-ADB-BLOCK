@@ -192,6 +192,58 @@ window.FunnyLicense = {
     await sleep(600);
     check("S12 bat lai setting -> an san pham", html.classList.contains("fg-no-shopping") && d("shopPanel") === "none", `cls="${html.className}" display=${d("shopPanel")}`);
 
+    // Đo riêng hai truy vấn toàn trang, kể cả khi đồng hồ phát đổi chữ.
+    await chrome.storage.local.set({ remoteConfig: { yt: {
+        shopping: ["ytd-engagement-panel-section-list-renderer[target-id='shopping_panel']"]
+    } } });
+    const queryAll = document.querySelectorAll;
+    let banners = 0, products = 0;
+    document.querySelectorAll = function (sel) {
+        if (sel === BANNER_SELECTOR_STR) banners++;
+        if (sel === shoppingSelectorStr()) products++;
+        return queryAll.call(this, sel);
+    };
+    const clock = document.createElement("span");
+    document.body.append(clock);
+    const timer = setInterval(() => { clock.textContent = String(Date.now()); }, 100);
+    await sleep(18000);
+    clearInterval(timer);
+    delete document.querySelectorAll;
+    check("S13 scans/18s", banners > 0 && products > 0 && banners <= 4 && products <= 4,
+        "banner=" + banners + " shopping=" + products);
+    const slot = document.createElement("ytm-ad-slot-renderer");
+    const panel = document.createElement("ytd-engagement-panel-section-list-renderer");
+    document.body.append(slot, panel);
+    await sleep(1600);
+    check("S14 banner mobile chen muon", slot.style.display === "none");
+    panel.setAttribute("target-id", "shopping_panel_test");
+    await sleep(1100);
+    check("S15 doi target-id", panel.style.display === "none");
+    clock.classList.add("ytp-featured-product");
+    await sleep(1100);
+    check("S16 doi class", clock.style.display === "none");
+    const custom = document.createElement("div");
+    document.body.appendChild(custom);
+    await chrome.storage.local.set({ remoteConfig: { yt: { shopping: ["[data-shop-test]"] } } });
+    await sleep(1100);
+    custom.setAttribute("data-shop-test", "1");
+    await sleep(1100);
+    check("S17 thuoc tinh tuy chinh tu xa", custom.style.display === "none");
+    await chrome.storage.local.set({ enabled: false, remoteConfig: {} });
+    await sleep(200);
+    check("S18 tat va xoa cau hinh", !pageObserver && !hasExtraShopping && !adTick);
+    const Observer = window.MutationObserver;
+    window.MutationObserver = undefined;
+    await chrome.storage.local.set({ enabled: true });
+    await sleep(200);
+    const fallback = document.createElement("ytd-product-list-renderer");
+    document.body.appendChild(fallback);
+    await sleep(1100);
+    check("S19 khong co MutationObserver", !pageObserver && fallback.style.display === "none");
+    window.MutationObserver = Observer;
+    await chrome.storage.local.set({ settings: { blockShopping: true, blockBanner: true } });
+    await sleep(200);
+    check("S20 khoi dong lai observer", !!pageObserver);
     document.getElementById("out").textContent = results.join("\n");
  } catch (e) {
     results.push("FAIL exception: " + (e && e.stack || e));

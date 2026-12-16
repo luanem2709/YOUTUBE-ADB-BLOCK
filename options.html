@@ -12,20 +12,20 @@
             <img src="images/logo.gif" alt="FUNNYGAME" class="logo" />
             <div>
                 <h1>Cài đặt FUNNYGAME</h1>
-                <p>Quản lý nâng cao extension chặn quảng cáo YouTube</p>
+                <p>Tùy chỉnh chặn quảng cáo trên YouTube và Spotify</p>
             </div>
         </header>
 
-        <section class="section">
-            <h2>Mục tiêu hàng ngày</h2>
-            <p class="hint">Số quảng cáo mục tiêu hiển thị trên thanh tiến độ popup.</p>
+        <section class="section goal">
+            <h2><label for="dailyGoal">Mục tiêu mỗi ngày</label></h2>
+            <p class="hint">Chọn từ 10 đến 500 quảng cáo.</p>
             <input type="number" id="dailyGoal" min="10" max="500" value="50" />
         </section>
 
         <section class="section">
-            <h2>Whitelist kênh</h2>
-            <p class="hint">Một kênh mỗi dòng (ID UC... hoặc @handle). Quảng cáo sẽ không bị chặn trên các kênh này.</p>
-            <textarea id="whitelistChannels" rows="6" placeholder="UCxxxxxxxxxxxxxxxxxx&#10;@tenkenh"></textarea>
+            <h2><label for="whitelistChannels">Kênh được phép hiện quảng cáo</label></h2>
+            <p class="hint">Nhập ID hoặc @tênkênh YouTube, mỗi dòng một kênh.</p>
+            <textarea id="whitelistChannels" rows="3" placeholder="UCxxxxxxxxxxxxxxxxxx&#10;@tenkenh"></textarea>
         </section>
 
         <section class="section">

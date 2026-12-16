@@ -26,9 +26,9 @@
 
         <section class="license-gate" id="licenseGate">
             <div class="card">
-                <div class="card-title">Key authentic</div>
-                <p class="license-hint" id="licenseHint">Nhập key để bật chặn quảng cáo YouTube &amp; Spotify.</p>
-                <input class="license-input" id="licenseKey" type="text" placeholder="FG-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" />
+                <div class="card-title">Kích hoạt FUNNYGAME</div>
+                <p class="license-hint" id="licenseHint">Nhập mã kích hoạt để bật chặn quảng cáo YouTube &amp; Spotify.</p>
+                <input class="license-input" id="licenseKey" aria-label="Mã kích hoạt" type="text" placeholder="FG-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" />
                 <p class="license-error" id="licenseError"></p>
                 <button class="btn btn-primary full" id="licenseBtn" type="button">Kích hoạt</button>
             </div>
@@ -44,7 +44,7 @@
                             <p class="tab-status" id="tabStatus">Đang kiểm tra tab...</p>
                         </div>
                         <label class="toggle" title="Bật/tắt chặn quảng cáo">
-                            <input type="checkbox" id="enableToggle" checked />
+                            <input type="checkbox" id="enableToggle" aria-label="Bảo vệ YouTube và Spotify" checked />
                             <span class="toggle-track"></span>
                         </label>
                     </div>
@@ -63,7 +63,7 @@
                         </div>
                         <div class="stat-card">
                             <div class="stat-val amber" id="timeSavedCount">0 giây</div>
-                            <div class="stat-lbl">Thời gian tiết kiệm</div>
+                            <div class="stat-lbl">Tiết kiệm</div>
                         </div>
                     </div>
                     <div class="progress-wrap">
@@ -102,11 +102,11 @@
                         <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
                         Cài đặt nâng cao
                     </button>
-                    <button class="btn full" id="reportAdBtn" type="button">
+                    <button class="btn" id="reportAdBtn" title="Sao chép thông tin lỗi quảng cáo" type="button">
                         <svg viewBox="0 0 24 24"><path d="M20 8h-2.81a5.985 5.985 0 0 0-1.82-1.96L17 4.41 15.59 3l-2.17 2.17a6.002 6.002 0 0 0-2.83 0L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z"/></svg>
-                        Báo lỗi quảng cáo (chép thông tin)
+                        Sao chép lỗi
                     </button>
-                    <button class="btn btn-danger full" id="resetStatsBtn" type="button">
+                    <button class="btn btn-danger" id="resetStatsBtn" type="button">
                         <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
                         Đặt lại thống kê
                     </button>
@@ -115,17 +115,22 @@
 
             <!-- Cài đặt -->
             <section class="tab-panel" id="panel-settings" role="tabpanel">
-                <div class="card">
-                    <div class="card-title">Loại quảng cáo</div>
+                <div class="settings-search-wrap">
+                    <input type="search" id="settingsSearch" class="settings-search" placeholder="Tìm cài đặt…" aria-label="Tìm cài đặt" autocomplete="off" spellcheck="false" />
+                </div>
+                <p id="settingsEmpty" role="status" hidden>Không tìm thấy cài đặt. Thử từ khóa khác.</p>
+                <div class="settings-groups" id="settingsGroups">
+                <div class="card fg-group" data-group="ads">
+                    <div class="card-title">Quảng cáo</div>
                     <div class="setting-stack">
-                        <div class="setting-tile">
+                        <div class="setting-tile" data-capability="adBlock" data-search="quảng cáo video tua nhanh, bỏ qua preroll & midroll">
                             <div class="setting-left">
                                 <div class="setting-icon">
                                     <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                 </div>
                                 <div class="setting-text">
                                     <h3>Quảng cáo video</h3>
-                                    <p>Tua nhanh, bỏ qua preroll & midroll</p>
+                                    <p>Bỏ qua quảng cáo đầu và giữa video</p>
                                 </div>
                             </div>
                             <label class="toggle sm">
@@ -133,95 +138,14 @@
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
-                        <div class="setting-tile">
-                            <div class="setting-left">
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>
-                                </div>
-                                <div class="setting-text">
-                                    <h3>Banner & feed</h3>
-                                    <p>Ẩn masthead, sidebar, quảng cáo feed</p>
-                                </div>
-                            </div>
-                            <label class="toggle sm">
-                                <input type="checkbox" id="blockBanner" checked />
-                                <span class="toggle-track"></span>
-                            </label>
-                        </div>
-                        <div class="setting-tile">
-                            <div class="setting-left">
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-                                </div>
-                                <div class="setting-text">
-                                    <h3>Overlay trên player</h3>
-                                    <p>Xóa popup quảng cáo trên video</p>
-                                </div>
-                            </div>
-                            <label class="toggle sm">
-                                <input type="checkbox" id="blockOverlay" checked />
-                                <span class="toggle-track"></span>
-                            </label>
-                        </div>
-                        <div class="setting-tile">
-                            <div class="setting-left">
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
-                                </div>
-                                <div class="setting-text">
-                                    <h3>Chống anti-adblock</h3>
-                                    <p>Đóng thông báo "không cho dùng adblock"</p>
-                                </div>
-                            </div>
-                            <label class="toggle sm">
-                                <input type="checkbox" id="blockAntiAdblock" checked />
-                                <span class="toggle-track"></span>
-                            </label>
-                        </div>
-                        <div class="setting-tile">
-                            <div class="setting-left">
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24"><path d="M7 18c0-1.1.9-2 2-2h6c1.1 0 2 .9 2 2v2H7v-2zM12 2C9.24 2 7 4.24 7 7c0 2.05 1.23 3.81 3 4.58V14H9a3 3 0 0 0-3 3v2h12v-2a3 3 0 0 0-3-3h-1v-2.42c1.77-.77 3-2.53 3-4.58 0-2.76-2.24-5-5-5zm0 8c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></svg>
-                                </div>
-                                <div class="setting-text">
-                                    <h3>Quảng cáo mua sắm</h3>
-                                    <p>Ẩn thẻ sản phẩm có giá, bảng "Sản phẩm" &amp; sticker Shopee</p>
-                                </div>
-                            </div>
-                            <label class="toggle sm">
-                                <input type="checkbox" id="blockShopping" checked />
-                                <span class="toggle-track"></span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-title">Hành vi khi gặp quảng cáo</div>
-                    <div class="setting-stack">
-                        <div class="setting-tile">
-                            <div class="setting-left">
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
-                                </div>
-                                <div class="setting-text">
-                                    <h3>Tắt tiếng quảng cáo</h3>
-                                    <p>Mute video khi phát hiện quảng cáo</p>
-                                </div>
-                            </div>
-                            <label class="toggle sm">
-                                <input type="checkbox" id="muteAds" checked />
-                                <span class="toggle-track"></span>
-                            </label>
-                        </div>
-                        <div class="setting-tile">
+                        <div class="setting-tile" data-capability="adBlock" data-search="bỏ qua hẳn quảng cáo gỡ quảng cáo ngay trong dữ liệu youtube — không tải, không đen màn hình">
                             <div class="setting-left">
                                 <div class="setting-icon">
                                     <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-11h2v6h-2v-6zm0-4h2v2h-2V5z"/></svg>
                                 </div>
                                 <div class="setting-text">
-                                    <h3>Bỏ qua hẳn quảng cáo</h3>
-                                    <p>Gỡ quảng cáo ngay trong dữ liệu YouTube — không tải, không đen màn hình</p>
+                                    <h3>Lọc trước khi phát</h3>
+                                    <p>Loại quảng cáo trước khi tải video</p>
                                 </div>
                             </div>
                             <label class="toggle sm">
@@ -229,14 +153,89 @@
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
-                        <div class="setting-tile">
+                        <div class="setting-tile" data-capability="adBlock" data-search="banner & feed ẩn masthead, sidebar, quảng cáo trong bảng tin">
+                            <div class="setting-left">
+                                <div class="setting-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>
+                                </div>
+                                <div class="setting-text">
+                                    <h3>Banner và bảng tin</h3>
+                                    <p>Ẩn quảng cáo đầu trang và cột bên</p>
+                                </div>
+                            </div>
+                            <label class="toggle sm">
+                                <input type="checkbox" id="blockBanner" checked />
+                                <span class="toggle-track"></span>
+                            </label>
+                        </div>
+                        <div class="setting-tile" data-capability="adBlock" data-search="overlay trên player xóa popup quảng cáo phủ lên video">
+                            <div class="setting-left">
+                                <div class="setting-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                                </div>
+                                <div class="setting-text">
+                                    <h3>Quảng cáo nổi</h3>
+                                    <p>Ẩn cửa sổ phủ lên video</p>
+                                </div>
+                            </div>
+                            <label class="toggle sm">
+                                <input type="checkbox" id="blockOverlay" checked />
+                                <span class="toggle-track"></span>
+                            </label>
+                        </div>
+                        <div class="setting-tile" data-capability="adBlock" data-search="chống anti-adblock đóng thông báo không cho dùng adblock">
+                            <div class="setting-left">
+                                <div class="setting-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                                </div>
+                                <div class="setting-text">
+                                    <h3>Cảnh báo chặn quảng cáo</h3>
+                                    <p>Đóng yêu cầu tắt trình chặn</p>
+                                </div>
+                            </div>
+                            <label class="toggle sm">
+                                <input type="checkbox" id="blockAntiAdblock" checked />
+                                <span class="toggle-track"></span>
+                            </label>
+                        </div>
+                        <div class="setting-tile" data-capability="adBlock" data-search="quảng cáo mua sắm ẩn thẻ sản phẩm có giá, bảng sản phẩm & sticker shopee">
+                            <div class="setting-left">
+                                <div class="setting-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M7 18c0-1.1.9-2 2-2h6c1.1 0 2 .9 2 2v2H7v-2zM12 2C9.24 2 7 4.24 7 7c0 2.05 1.23 3.81 3 4.58V14H9a3 3 0 0 0-3 3v2h12v-2a3 3 0 0 0-3-3h-1v-2.42c1.77-.77 3-2.53 3-4.58 0-2.76-2.24-5-5-5zm0 8c-1.66 0-3-1.34-3-3s3-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></svg>
+                                </div>
+                                <div class="setting-text">
+                                    <h3>Quảng cáo mua sắm</h3>
+                                    <p>Ẩn thẻ giá và bảng sản phẩm</p>
+                                </div>
+                            </div>
+                            <label class="toggle sm">
+                                <input type="checkbox" id="blockShopping" checked />
+                                <span class="toggle-track"></span>
+                            </label>
+                        </div>
+                        <div class="setting-tile" data-capability="adBlock" data-search="tắt tiếng quảng cáo mute video ngay khi phát hiện quảng cáo">
+                            <div class="setting-left">
+                                <div class="setting-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+                                </div>
+                                <div class="setting-text">
+                                    <h3>Tắt tiếng quảng cáo</h3>
+                                    <p>Tắt âm thanh khi phát hiện quảng cáo</p>
+                                </div>
+                            </div>
+                            <label class="toggle sm">
+                                <input type="checkbox" id="muteAds" checked />
+                                <span class="toggle-track"></span>
+                            </label>
+                        </div>
+                        <div class="setting-tile" data-capability="adBlock" data-search="tua nhanh 16x seek tới cuối quảng cáo không skip được">
                             <div class="setting-left">
                                 <div class="setting-icon">
                                     <svg viewBox="0 0 24 24"><path d="M13 6.99h3L12 3 8.99 6.99h3V14h2V6.99zM18 14h-2v7h-3v-7H8l4-4 4 4z"/></svg>
                                 </div>
                                 <div class="setting-text">
                                     <h3>Tua nhanh 16x</h3>
-                                    <p>Seek tới cuối quảng cáo không skip được</p>
+                                    <p>Tua đến cuối nếu không thể bỏ qua</p>
                                 </div>
                             </div>
                             <label class="toggle sm">
@@ -246,18 +245,17 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="card">
-                    <div class="card-title">Tính năng Premium</div>
+                <div class="card fg-group" data-group="playback">
+                    <div class="card-title">Phát & Premium</div>
                     <div class="setting-stack">
-                        <div class="setting-tile">
+                        <div class="setting-tile" data-capability="backgroundPlay" data-search="phát nền vuốt thoát app hoặc khoá máy vẫn tiếp tục phát">
                             <div class="setting-left">
                                 <div class="setting-icon">
                                     <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
                                 </div>
                                 <div class="setting-text">
                                     <h3>Phát nền</h3>
-                                    <p>Chuyển tab / tắt màn hình điện thoại vẫn tiếp tục phát</p>
+                                    <p>Vuốt thoát app hoặc khoá máy vẫn tiếp tục phát</p>
                                 </div>
                             </div>
                             <label class="toggle sm">
@@ -265,14 +263,14 @@
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
-                        <div class="setting-tile">
+                        <div class="setting-tile" data-capability="pip" data-search="hình trong hình (auto-pip) tự bật pip khi thoát app · có nút pip trên thanh công cụ">
                             <div class="setting-left">
                                 <div class="setting-icon">
                                     <svg viewBox="0 0 24 24"><path d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></svg>
                                 </div>
                                 <div class="setting-text">
                                     <h3>Hình trong hình (Auto-PiP)</h3>
-                                    <p>Tự bật PiP khi thoát app iPhone · Nút PiP &amp; phím tắt Alt+P</p>
+                                    <p>Tự bật PiP khi thoát app · Có nút PiP trên thanh công cụ</p>
                                 </div>
                             </div>
                             <label class="toggle sm">
@@ -280,29 +278,29 @@
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
-                        <div class="setting-tile">
+                        <div class="setting-tile" data-capability="player" data-search="tiếp tục xem vị trí đang dở tự nhớ giây đang xem và phát tiếp khi mở lại video">
                             <div class="setting-left">
                                 <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+                                    <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
                                 </div>
                                 <div class="setting-text">
-                                    <h3>Ẩn lời mời Premium</h3>
-                                    <p>Không hiện popup / banner &quot;Dùng thử YouTube Premium&quot;</p>
+                                    <h3>Tiếp tục xem vị trí đang dở</h3>
+                                    <p>Tự nhớ giây đang xem và phát tiếp khi mở lại video</p>
                                 </div>
                             </div>
                             <label class="toggle sm">
-                                <input type="checkbox" id="hideUpsell" checked />
+                                <input type="checkbox" id="smartResume" checked />
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
-                        <div class="setting-tile">
+                        <div class="setting-tile" data-capability="player" data-search="nhảy tới đoạn hay nhất nút trên trình phát · theo dữ liệu xem lại nhiều nhất">
                             <div class="setting-left">
                                 <div class="setting-icon">
                                     <svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
                                 </div>
                                 <div class="setting-text">
                                     <h3>Nhảy tới đoạn hay nhất</h3>
-                                    <p>Nút trên trình phát · Alt+J · theo dữ liệu &quot;xem lại nhiều nhất&quot;</p>
+                                    <p>Nút trên trình phát · theo dữ liệu xem lại nhiều nhất</p>
                                 </div>
                             </div>
                             <label class="toggle sm">
@@ -310,7 +308,7 @@
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
-                        <div class="setting-tile">
+                        <div class="setting-tile" data-capability="sponsorBlock" data-search="bỏ qua đoạn tài trợ sponsorblock: tài trợ, tự quảng bá, nhắc đăng ký">
                             <div class="setting-left">
                                 <div class="setting-icon">
                                     <svg viewBox="0 0 24 24"><path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3zm-1 14l-4-4 1.41-1.41L11 13.17l5.59-5.59L18 9l-7 7z"/></svg>
@@ -325,44 +323,19 @@
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
-                        <div class="setting-tile">
-                            <div class="setting-left">
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
-                                </div>
-                                <div class="setting-text">
-                                    <h3>Tiếp tục xem vị trí đang dở</h3>
-                                    <p>Tự động nhớ giây đang xem và phát tiếp khi mở lại video</p>
-                                </div>
-                            </div>
-                            <label class="toggle sm">
-                                <input type="checkbox" id="smartResume" checked />
-                                <span class="toggle-track"></span>
-                            </label>
-                        </div>
-                        <div class="setting-tile">
-                            <div class="setting-left">
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24"><path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>
-                                </div>
-                                <div class="setting-text">
-                                    <h3>Vuốt chỉnh Độ sáng &amp; Âm lượng</h3>
-                                    <p>Vuốt dọc cạnh trái chỉnh Sáng, cạnh phải chỉnh Âm lượng trên video</p>
-                                </div>
-                            </div>
-                            <label class="toggle sm">
-                                <input type="checkbox" id="swipeControls" checked />
-                                <span class="toggle-track"></span>
-                            </label>
-                        </div>
-                        <div class="setting-tile">
+                    </div>
+                </div>
+                <div class="card fg-group" data-group="quality">
+                    <div class="card-title">Chất lượng & Âm thanh</div>
+                    <div class="setting-stack">
+                        <div class="setting-tile" data-capability="audioBoost" data-search="khuếch đại âm lượng (200%) kích âm lượng vượt mức 100% cho video có tiếng nhỏ">
                             <div class="setting-left">
                                 <div class="setting-icon">
                                     <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
                                 </div>
                                 <div class="setting-text">
                                     <h3>Khuếch đại âm lượng (200%)</h3>
-                                    <p>Hỗ trợ kích âm lượng vượt mức 100% cho video có tiếng nhỏ</p>
+                                    <p>Kích âm lượng vượt mức 100% cho video có tiếng nhỏ</p>
                                 </div>
                             </div>
                             <label class="toggle sm">
@@ -370,44 +343,14 @@
                                 <span class="toggle-track"></span>
                             </label>
                         </div>
-                        <div class="setting-tile">
+                        <div class="setting-tile" data-capability="quality" data-search="chất lượng video 4k 1080p 2160 cao nhất">
                             <div class="setting-left">
                                 <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg>
-                                </div>
-                                <div class="setting-text">
-                                    <h3>Ánh sáng nền</h3>
-                                    <p>Màu video toả rực ra quanh trình phát, kiểu Ambient light (giao diện tối)</p>
-                                </div>
-                            </div>
-                            <label class="toggle sm">
-                                <input type="checkbox" id="ambientGlow" checked />
-                                <span class="toggle-track"></span>
-                            </label>
-                        </div>
-                        <div class="setting-tile">
-                            <div class="setting-left">
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 5h5l-.6 2H11.6l-.5 2h3.5l-.6 2h-3.5L9.4 17H7.3l2.4-10H11z"/></svg>
-                                </div>
-                                <div class="setting-text">
-                                    <h3>Logo FUNNYGAME</h3>
-                                    <p>Thay logo YouTube bằng logo FUNNYGAME + chữ &quot;Premium&quot;</p>
-                                </div>
-                            </div>
-                            <label class="toggle sm">
-                                <input type="checkbox" id="customLogo" checked />
-                                <span class="toggle-track"></span>
-                            </label>
-                        </div>
-                        <div class="setting-tile">
-                            <div class="setting-left">
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.11 0-2 .89-2 2v12a2 2 0 0 0 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.11-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+                                    <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.11 0-2 .89-2 2v12c0 1.1.89 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
                                 </div>
                                 <div class="setting-text">
                                     <h3>Chất lượng ưu tiên</h3>
-                                    <p>Tự chọn khi mở video mới</p>
+                                    <p>Tự chọn khi mở video mới (máy chủ vẫn giới hạn theo gói tài khoản)</p>
                                 </div>
                             </div>
                             <select class="fg-select" id="videoQuality" aria-label="Chất lượng ưu tiên">
@@ -422,18 +365,155 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="card">
-                    <div class="card-title">Nền tảng khác</div>
+                <div class="card fg-group" data-group="toolbar">
+                    <div class="card-title">Thanh công cụ video</div>
+                    <p class="group-hint">Chọn các nút muốn hiện trên thanh công cụ dưới video. Bỏ chọn để ẩn.</p>
                     <div class="setting-stack">
-                        <div class="setting-tile">
+                        <div class="setting-tile chip-tile" data-capability="toolbar" data-search="thanh công cụ nút nhanh dưới video ẩn hiện">
+                            <div class="setting-left">
+                                <div class="setting-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 3v8h14V8H5zm2 1.5h4v2H7V9.5zm6 0h4v2h-4v-2z"/></svg>
+                                </div>
+                                <div class="setting-text">
+                                    <h3>Hiện thanh công cụ</h3>
+                                    <p>Tắt để không hiện thanh nút nhanh dưới video</p>
+                                </div>
+                            </div>
+                            <label class="toggle sm">
+                                <input type="checkbox" id="showActionBar" checked />
+                                <span class="toggle-track"></span>
+                            </label>
+                        </div>
+                        <div class="chip-picker" id="chipPicker" role="group" aria-label="Các nút hiển thị trên thanh công cụ">
+                            <label class="chip-option"><input type="checkbox" data-chip="jump" checked /><span class="chip-option-label">Đoạn hay nhất</span></label>
+                            <label class="chip-option"><input type="checkbox" data-chip="autopip" checked /><span class="chip-option-label">Tự động PiP</span></label>
+                            <label class="chip-option"><input type="checkbox" data-chip="pip" checked /><span class="chip-option-label">Mở PiP ngay</span></label>
+                            <label class="chip-option"><input type="checkbox" data-chip="speed" checked /><span class="chip-option-label">Tốc độ phát</span></label>
+                            <label class="chip-option"><input type="checkbox" data-chip="boost" checked /><span class="chip-option-label">Tăng âm</span></label>
+                            <label class="chip-option"><input type="checkbox" data-chip="audio" checked /><span class="chip-option-label">Tắt hình (OLED)</span></label>
+                            <label class="chip-option"><input type="checkbox" data-chip="sleep" checked /><span class="chip-option-label">Hẹn giờ</span></label>
+                            <label class="chip-option"><input type="checkbox" data-chip="snap" checked /><span class="chip-option-label">Chụp khung hình</span></label>
+                            <label class="chip-option"><input type="checkbox" data-chip="loop" checked /><span class="chip-option-label">Lặp video</span></label>
+                            <label class="chip-option"><input type="checkbox" data-chip="hd" checked /><span class="chip-option-label">1080p Premium</span></label>
+                            <label class="chip-option"><input type="checkbox" data-chip="share" checked /><span class="chip-option-label">Chia sẻ</span></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="card fg-group" data-group="gesture">
+                    <div class="card-title">Cử chỉ</div>
+                    <div class="setting-stack">
+                        <div class="setting-tile" data-capability="gesture" data-search="vuốt chỉnh độ sáng & âm lượng vuốt dọc cạnh trái chỉnh sáng, cạnh phải chỉnh âm lượng trên video">
+                            <div class="setting-left">
+                                <div class="setting-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>
+                                </div>
+                                <div class="setting-text">
+                                    <h3>Vuốt chỉnh Độ sáng & Âm lượng</h3>
+                                    <p>Vuốt dọc cạnh trái chỉnh Sáng, cạnh phải chỉnh Âm lượng trên video</p>
+                                </div>
+                            </div>
+                            <label class="toggle sm">
+                                <input type="checkbox" id="swipeControls" checked />
+                                <span class="toggle-track"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="card fg-group" data-group="ui">
+                    <div class="card-title">Giao diện</div>
+                    <div class="setting-stack">
+                        <div class="setting-tile" data-capability="theme" data-search="giao diện theme sáng tối oled theo hệ điều hành">
+                            <div class="setting-left">
+                                <div class="setting-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.9-3.4 2.26-4.4A9 9 0 0 0 12 3z"/></svg>
+                                </div>
+                                <div class="setting-text">
+                                    <h3>Chủ đề giao diện</h3>
+                                    <p>Tối, Sáng, OLED hoặc theo hệ điều hành</p>
+                                </div>
+                            </div>
+                            <select class="fg-select" id="uiTheme" aria-label="Chủ đề giao diện">
+                                <option value="system">Theo hệ điều hành</option>
+                                <option value="dark">Tối</option>
+                                <option value="light">Sáng</option>
+                                <option value="oled">OLED (đen tuyệt đối)</option>
+                            </select>
+                        </div>
+                        <div class="setting-tile" data-capability="theme" data-search="cỡ chữ dynamic type lớn nhỏ giao diện kích thước chữ đọc dễ">
+                            <div class="setting-left">
+                                <div class="setting-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M2 20 7.5 4h2L15 20h-2.1l-1.4-4.2H5.4L4 20H2zm4-6.2h4.9L8.4 6.9 6 13.8zM16 20l4-12h1.6l4 12h-1.9l-1-3.1h-4.4L17.4 20H16zm1.9-4.8h3.2l-1.6-5-1.6 5z"/></svg>
+                                </div>
+                                <div class="setting-text">
+                                    <h3>Cỡ chữ giao diện</h3>
+                                    <p>Giống cỡ chữ động của iOS — to hơn để đọc dễ hơn</p>
+                                </div>
+                            </div>
+                            <select class="fg-select" id="uiFontScale" aria-label="Cỡ chữ giao diện">
+                                <option value="1">Mặc định</option>
+                                <option value="1.12">Lớn</option>
+                                <option value="1.25">Rất lớn</option>
+                                <option value="1.4">Cực lớn</option>
+                            </select>
+                        </div>
+                        <div class="setting-tile" data-capability="upsell" data-search="ẩn lời mời premium không hiện popup / banner dùng thử youtube premium">
+                            <div class="setting-left">
+                                <div class="setting-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+                                </div>
+                                <div class="setting-text">
+                                    <h3>Ẩn lời mời Premium</h3>
+                                    <p>Không hiện popup / banner Dùng thử YouTube Premium</p>
+                                </div>
+                            </div>
+                            <label class="toggle sm">
+                                <input type="checkbox" id="hideUpsell" checked />
+                                <span class="toggle-track"></span>
+                            </label>
+                        </div>
+                        <div class="setting-tile" data-capability="branding" data-search="logo funnygame thay logo youtube bằng logo funnygame">
+                            <div class="setting-left">
+                                <div class="setting-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 5h5l-.6 2H11.6l-.5 2h3.5l-.6 2h-3.5L9.4 17H7.3l2.4-10H11z"/></svg>
+                                </div>
+                                <div class="setting-text">
+                                    <h3>Logo FUNNYGAME</h3>
+                                    <p>Thay logo YouTube bằng logo FUNNYGAME</p>
+                                </div>
+                            </div>
+                            <label class="toggle sm">
+                                <input type="checkbox" id="customLogo" checked />
+                                <span class="toggle-track"></span>
+                            </label>
+                        </div>
+                        <div class="setting-tile" data-capability="ambientGlow" data-search="ánh sáng nền màu video toả rực ra quanh trình phát, kiểu ambient light (giao diện tối)">
+                            <div class="setting-left">
+                                <div class="setting-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg>
+                                </div>
+                                <div class="setting-text">
+                                    <h3>Ánh sáng nền</h3>
+                                    <p>Màu video toả rực ra quanh trình phát, kiểu Ambient light (giao diện tối)</p>
+                                </div>
+                            </div>
+                            <label class="toggle sm">
+                                <input type="checkbox" id="ambientGlow" checked />
+                                <span class="toggle-track"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="card fg-group" data-group="spotify">
+                    <div class="card-title">Spotify</div>
+                    <div class="setting-stack">
+                        <div class="setting-tile" data-capability="spotify" data-search="spotify web player chặn overlay, tắt tiếng tab và bỏ qua qc trên open.spotify.com">
                             <div class="setting-left">
                                 <div class="setting-icon">
                                     <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.59 14.44c-.18.3-.57.4-.87.22-2.38-1.45-5.38-1.78-8.92-.97-.34.08-.68-.13-.76-.47-.08-.34.13-.68.47-.76 3.87-.89 7.19-.51 9.86 1.11.3.19.4.57.22.87zm1.22-2.72c-.23.37-.71.48-1.08.26-2.72-1.67-6.87-2.16-10.09-1.18-.42.12-.86-.11-.99-.53-.12-.42.11-.86.53-.99 3.68-1.11 8.25-.57 11.37 1.35.37.22.48.71.26 1.09zm.11-2.83C14.7 8.87 9.35 8.69 6.27 9.63c-.5.15-1.03-.13-1.18-.63-.15-.5.13-1.03.63-1.18 3.54-1.07 9.45-.87 13.18 1.35.45.27.6.85.33 1.3-.27.45-.85.6-1.31.33z"/></svg>
                                 </div>
                                 <div class="setting-text">
                                     <h3>Spotify Web Player</h3>
-                                    <p>Chặn overlay, tắt tiếng tab và bỏ qua QC trên open.spotify.com (F5 lại tab sau khi cập nhật)</p>
+                                    <p>Chặn overlay, tắt tiếng tab và bỏ qua QC trên open.spotify.com</p>
                                 </div>
                             </div>
                             <label class="toggle sm">
@@ -443,9 +523,10 @@
                         </div>
                     </div>
                 </div>
+                </div>
 
                 <!-- Chẩn đoán: chỉ hiện trong app iOS (popup.js ẩn thẻ này khi không có cầu nối native) -->
-                <div class="card" id="diagCard" style="display:none">
+                <div class="card fg-group" id="diagCard" style="display:none">
                     <div class="card-title">Chẩn đoán (iPhone)</div>
                     <div class="setting-stack">
                         <div class="setting-tile">
@@ -470,7 +551,6 @@
                     </div>
                 </div>
             </section>
-
             <!-- Hỗ trợ -->
             <section class="tab-panel" id="panel-about" role="tabpanel">
                 <div class="card">

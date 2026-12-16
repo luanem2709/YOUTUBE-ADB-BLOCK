@@ -32,6 +32,7 @@ let nextClicks = 0;
 document.querySelector('[data-testid="control-button-skip-forward"]').onclick = () => nextClicks++;
 </script>
 <script>window.FunnyLicense = { verifyStored: async () => ({ ok: true }) };</script>
+<script src="/content-spotify-main.js"></script>
 <script src="/content-spotify.js"></script>
 <script>
 const R = [];
@@ -55,6 +56,59 @@ const check = (n, c, x) => R.push((c ? "PASS " : "FAIL ") + n + (x ? "  [" + x +
   d = 210; t = 0;
   await sleep(800);
   check("S3 het QC -> khoi phuc", !au.muted && au.playbackRate === 1 && t === 0, `muted=${au.muted} rate=${au.playbackRate} t=${t}`);
+  const secondary = document.createElement("audio");
+  secondary.muted = true;
+  document.body.appendChild(secondary);
+  au.load(); // Đăng ký với MAIN world như trình phát thật.
+  au.volume = 0.6;
+  au.playbackRate = 1.5;
+  w.setAttribute("aria-label", "Now playing");
+  w.innerHTML = "<span>Advertisement</span>";
+  d = 45; t = 1;
+  await sleep(900);
+  check("S4 SP text-only 45s ad", au.muted && au.playbackRate === 16 && t === 45);
+  w.innerHTML = '<a data-testid="context-item-link" href="/episode/456">Podcast</a>';
+  d = 210; t = 0;
+  await sleep(900);
+  check("S5 SP preserve pre-muted secondary audio", secondary.muted);
+  check("S6 SP restore volume and speed", !au.muted && au.volume === 0.6 && au.playbackRate === 1.5);
+  secondary.remove();
+  const ahead = document.createElement("button");
+  ahead.setAttribute("aria-label", "Skip ahead 15 seconds");
+  ahead.textContent = "+15";
+  let hits = 0;
+  ahead.onclick = () => hits++;
+  t = 22;
+  document.body.appendChild(ahead);
+  await sleep(1400);
+  check("S7 SP podcast seek is not an ad", !au.muted && t === 22 && hits === 0);
+  ahead.remove();
+  await sleep(900);
+  w.innerHTML = "<span>Short intro</span>";
+  d = 25; t = 1;
+  await sleep(900);
+  check("S8 SP short clip without link", !au.muted && t === 1);
+  w.innerHTML = '<a data-testid="context-item-link" href="/track/111">Advertisement</a>';
+  document.title = "Advertisement";
+  t = 1;
+  await sleep(900);
+  check("S9 SP song named Advertisement", !au.muted && t === 1);
+  document.title = "Spotify";
+  const detached = new Audio();
+  detached.load();
+  detached.playbackRate = 1.25;
+  detached.volume = 0.4;
+  ahead.setAttribute("aria-label", "Skip ad");
+  hits = 0;
+  document.body.appendChild(ahead);
+  await sleep(900);
+  check("S10 SP real skip ad button", hits > 0 && au.muted && au.playbackRate === 16);
+  check("S12 SP detached player during ad", detached.muted && detached.playbackRate === 16);
+  ahead.remove();
+  await sleep(900);
+  check("S11 SP restore after second break", !au.muted && au.volume === 0.6 && au.playbackRate === 1.5);
+  check("S13 SP restore detached player", !detached.muted && detached.playbackRate === 1.25 && detached.volume === 0.4,
+    `muted=${detached.muted} rate=${detached.playbackRate} volume=${detached.volume}`);
   document.getElementById("out").textContent = R.join("\n");
 })();
 </script>

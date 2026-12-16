@@ -1,7 +1,7 @@
 /* Giao diện cảm ứng dùng chung cho Android và Safari iOS. */
 html {
-    background: #020205;
-    color-scheme: dark;
+    background: var(--page-bg, #020205);
+    color-scheme: light dark;
 }
 
 body {
@@ -19,6 +19,7 @@ body {
 }
 
 .shell {
+    max-height: none;
     min-height: calc(100vh - 24px);
     min-height: calc(100dvh - 24px);
     border-radius: 22px;
@@ -31,7 +32,7 @@ body {
     padding: 12px 14px;
     gap: 12px;
     align-items: center;
-    background: rgba(6, 8, 16, 0.90);
+    background: var(--mobile-header-bg, rgba(6, 8, 16, 0.90));
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
 }
@@ -41,7 +42,7 @@ body {
     height: 46px;
     border-radius: 13px;
     padding: 2px;
-    background: linear-gradient(145deg, #0c132c, #05070f);
+    background: var(--mobile-logo-bg, linear-gradient(145deg, #0c132c, #05070f));
     border: 1px solid rgba(96, 165, 250, 0.42);
     box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     flex-shrink: 0;
@@ -71,6 +72,13 @@ body {
     display: none !important;
 }
 
+/* Ô tìm kiếm cài đặt trên điện thoại: cao hơn cho dễ chạm, không bị zoom khi focus */
+.settings-search {
+    font-size: calc(16px * var(--font-scale, 1)) !important;
+    min-height: 46px !important;
+    padding: 10px 16px !important;
+}
+
 .content {
     display: flex;
     flex-direction: column;
@@ -83,11 +91,11 @@ body {
 .btn,
 .dock-item {
     min-height: 48px;
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale, 1));
 }
 
 .license-input {
-    font-size: 16px;
+    font-size: calc(16px * var(--font-scale, 1));
 }
 
 .license-gate .btn.full {
@@ -95,7 +103,7 @@ body {
 }
 
 .dock-item {
-    font-size: 11px;
+    font-size: calc(11px * var(--font-scale, 1));
     padding-top: 12px;
     padding-bottom: 10px;
 }
@@ -107,11 +115,17 @@ body {
 
 /* Công tắc bật/tắt chuẩn iOS 18 (Apple Cupertino Switch) */
 .toggle-track {
+    inset: 7px 0;
     border-radius: 999px !important;
-    background: rgba(120, 120, 128, 0.36) !important;
-    border: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+    background: var(--mobile-switch-off, rgba(120, 120, 128, 0.36)) !important;
+    border: 0.5px solid var(--mobile-switch-border, rgba(255, 255, 255, 0.12)) !important;
     transition: background 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
 }
+
+.toggle.sm .toggle-track { inset: 9px 3px; }
+
+/* Bảng iPhone ưu tiên các công tắc trên màn hình nhỏ. */
+.fg-ios .progress-wrap { display: none !important; }
 
 .toggle input:checked + .toggle-track {
     background: linear-gradient(135deg, #34c759, #28a745) !important;
@@ -120,18 +134,33 @@ body {
 }
 
 .card {
-    background: rgba(26, 28, 40, 0.78) !important;
-    backdrop-filter: blur(22px) saturate(160%);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    border: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+    margin-bottom: 0;
+    background: var(--mobile-card-bg, rgba(26, 28, 40, 0.78)) !important;
+    border: 0.5px solid var(--mobile-card-border, rgba(255, 255, 255, 0.12)) !important;
     border-radius: 20px !important;
 }
 
 .setting-tile {
     min-height: 60px; /* ≥56px từ popup.css + overrides iOS */
     border-radius: 15px !important;
-    background: rgba(255, 255, 255, 0.04) !important;
-    border: 0.5px solid rgba(255, 255, 255, 0.08) !important;
+    background: var(--mobile-tile-bg, rgba(255, 255, 255, 0.04)) !important;
+    border: 0.5px solid var(--mobile-tile-border, rgba(255, 255, 255, 0.08)) !important;
+}
+
+.setting-stack { gap: 6px; }
+.setting-tile { padding: 8px; }
+#panel-overview .btn-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#refreshTabBtn { grid-column: 1 / -1; }
+
+/* Chữ mô tả trên iOS: nền tile sáng hơn nền app nên --text-muted (10px) chỉ đạt ~4.27:1
+   (dưới WCAG AA 4.5:1) → nâng lên --text-secondary và cỡ chữ lớn hơn cho dễ đọc. */
+.setting-text h3 {
+    font-size: calc(13px * var(--font-scale, 1));
+}
+
+.setting-text p {
+    font-size: calc(11.5px * var(--font-scale, 1));
+    color: var(--text-secondary);
 }
 
 .dock-nav {
@@ -139,8 +168,8 @@ body {
     z-index: 10;
     bottom: max(8px, env(safe-area-inset-bottom, 0px));
     margin-top: -84px;
-    background: rgba(18, 20, 32, 0.88);
-    border: 0.5px solid rgba(255, 255, 255, 0.14);
+    background: var(--mobile-dock-bg, rgba(18, 20, 32, 0.88));
+    border: 0.5px solid var(--mobile-dock-border, rgba(255, 255, 255, 0.14));
     border-radius: 20px;
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
     backdrop-filter: blur(24px) saturate(180%);
@@ -170,7 +199,7 @@ body {
     }
 
     .header-info h1 {
-        font-size: 16.5px;
+        font-size: calc(16.5px * var(--font-scale, 1));
         letter-spacing: -0.02em;
     }
 
@@ -181,8 +210,8 @@ body {
 
     /* Giữ 3 ô thống kê nằm ngang gọn gàng kiểu Widget iOS thay vì xếp chồng dọc */
     .stats-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
     }
 
     .btn.full {
@@ -221,163 +250,4 @@ body {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
     }
-}
-
-/* ===== Thiết kế lại kiểu iOS "Cài đặt": nhóm gập được, danh sách liền mạch =====
-   Chỉ áp dụng khi popup.js gắn lớp .fg-ios (app iOS / màn hình cảm ứng). */
-.fg-ios .logo-wrap {
-    width: 40px;
-    height: 40px;
-}
-
-.fg-ios .card {
-    padding: 14px 16px !important;
-    margin-bottom: 0 !important;
-    border-radius: 14px !important;
-}
-
-/* Số liệu: 3 ô gọn, chi tiết theo loại ẩn cho tới khi chạm vào */
-.fg-ios .breakdown-grid {
-    display: none !important;
-}
-
-.fg-ios.fg-stats-open .breakdown-grid {
-    display: grid !important;
-}
-
-.fg-ios .stats-grid {
-    cursor: pointer;
-}
-
-/* Nhóm cài đặt */
-.fg-ios .card.fg-group {
-    padding: 0 !important;
-    overflow: hidden;
-    background: rgba(28, 28, 30, 0.92) !important;
-}
-
-.fg-ios .fg-group .card-title {
-    display: flex;
-    align-items: center;
-    min-height: 52px;
-    margin: 0 !important;
-    padding: 0 16px !important;
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: 0;
-    text-transform: none;
-    color: #fff;
-    cursor: pointer;
-    -webkit-tap-highlight-color: rgba(255, 255, 255, 0.08);
-}
-
-.fg-ios .fg-group .card-title:active {
-    background: rgba(255, 255, 255, 0.06);
-}
-
-.fg-ios .fg-group-count {
-    margin-left: auto;
-    margin-right: 10px;
-    font-size: 14px;
-    font-weight: 400;
-    color: rgba(235, 235, 245, 0.55);
-}
-
-.fg-ios .fg-group .card-title::after {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-right: 2px solid rgba(235, 235, 245, 0.4);
-    border-bottom: 2px solid rgba(235, 235, 245, 0.4);
-    transform: rotate(45deg);
-    margin-top: -3px;
-    transition: transform 0.2s ease;
-}
-
-.fg-ios .fg-group.fg-collapsed .card-title::after {
-    transform: rotate(-45deg);
-    margin-top: 0;
-}
-
-.fg-ios .fg-group.fg-collapsed .setting-stack {
-    display: none;
-}
-
-.fg-ios .fg-group .setting-stack {
-    gap: 0;
-}
-
-.fg-ios .fg-group .setting-tile {
-    min-height: 56px;
-    padding: 10px 16px;
-    border: 0 !important;
-    border-top: 0.5px solid rgba(255, 255, 255, 0.1) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-}
-
-/* Bỏ icon tròn màu để danh sách thoáng, chữ to hơn theo chuẩn đọc trên iPhone */
-.fg-ios .fg-group .setting-icon {
-    display: none;
-}
-
-.fg-ios .fg-group .setting-text h3 {
-    font-size: 16px;
-    font-weight: 500;
-}
-
-.fg-ios .fg-group .setting-text p {
-    font-size: 12.5px;
-    line-height: 1.35;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-/* Hàng nút: "Tải lại tab" chiếm cả hàng, hai nút phụ chia đôi — thẳng hàng, dễ bấm một tay */
-.fg-ios .btn-row {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-}
-
-.fg-ios .btn-row .btn {
-    width: 100%;
-    justify-content: center;
-    text-align: center;
-    grid-column: auto !important;
-}
-
-.fg-ios .btn-row #refreshTabBtn {
-    grid-column: 1 / -1 !important;
-}
-
-.fg-ios .btn-row .btn {
-    font-size: 13px;
-    line-height: 1.25;
-    padding: 8px 6px;
-}
-
-/* Bảng nửa màn hình: thu gọn khối Thống kê để các nhóm cài đặt hiện ngay không cần cuộn nhiều */
-.fg-ios .stat-card {
-    padding: 8px 6px !important;
-    border-radius: 12px !important;
-}
-
-.fg-ios .stat-val {
-    font-size: 20px !important;
-}
-
-.fg-ios .stat-lbl {
-    font-size: 10px !important;
-    letter-spacing: 0.02em;
-}
-
-.fg-ios .progress-wrap {
-    display: none !important;
-}
-
-.fg-ios .card .card-title:not(.fg-group .card-title) {
-    margin-bottom: 8px;
 }

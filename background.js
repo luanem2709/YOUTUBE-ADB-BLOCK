@@ -212,6 +212,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             sendResponse({ ok: false });
             return false;
         }
+        // Tab đã tắt tiếng trước quảng cáo thuộc quyền điều khiển của người dùng.
+        if (msg.muted && sender.tab.mutedInfo?.muted) {
+            sendResponse({ ok: true });
+            return false;
+        }
         loadMutedTabs().then(() => {
             if (msg.muted) {
                 mutedByUs.add(tabId);

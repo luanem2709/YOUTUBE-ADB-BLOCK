@@ -176,6 +176,20 @@ const RUN = `
             document.getElementById("diagExportBtn").click();
             check("Q5 khoi tao lai the khong gan trung su kien (2 lan bam = 2 lenh)", posted.filter((m) => m.action === "diagExport").length === 2);
             check("Q6 khong co loi runtime khi dung the Chan doan", !hasRuntimeErr());
+            const searchField = document.getElementById("settingsSearch");
+            const searchFor = text => {
+                searchField.value = text;
+                searchField.dispatchEvent(new Event("input"));
+            };
+            const visibleTile = id => document.getElementById(id).closest(".setting-tile").style.display !== "none";
+            searchFor("quang cao video");
+            check("Q7 tim khong dau", visibleTile("blockVideo") && !visibleTile("blockSpotify"));
+            searchFor("spotify");
+            check("Q8 doi tu khoa", !visibleTile("blockVideo") && visibleTile("blockSpotify"));
+            searchFor("zzzzz1234");
+            check("Q9 bao khong tim thay", !document.getElementById("settingsEmpty").hidden);
+            searchFor("");
+            check("Q10 xoa tu khoa", visibleTile("blockVideo") && visibleTile("blockSpotify") && document.getElementById("settingsEmpty").hidden);
 
 
             document.getElementById("out").textContent = results.join("\\n");

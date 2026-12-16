@@ -11,6 +11,19 @@
     let didSkipCmd = false;
     const mediaEls = new Set();
     const audioCtxs = new Set();
+    const mutedMedia = new WeakSet();
+    const previousRates = new WeakMap();
+
+    function applyRate(target, key) {
+        if (adActive) {
+            if (target[key] === 16) return;
+            if (!previousRates.has(target)) previousRates.set(target, target[key]);
+            target[key] = 16;
+        } else if (previousRates.has(target)) {
+            if (target[key] === 16) target[key] = previousRates.get(target);
+            previousRates.delete(target);
+        }
+    }
 
     window.addEventListener("message", (event) => {
         if (event.source !== window) return;
@@ -31,7 +44,7 @@
     });
 
     function pruneMediaEls() {
-        if (mediaEls.size <= 8) return;
+        if (adActive || mediaEls.size <= 8) return;
         for (const m of mediaEls) {
             if (!m || (!m.isConnected && m.paused && m.readyState === 0)) {
                 mediaEls.delete(m);
@@ -43,11 +56,11 @@
         if (on !== adActive) didSkipCmd = false;
         adActive = on;
         window.__fgSpotifyAd = on;
-        pruneMediaEls();
         for (const m of mediaEls) {
             if (!m) continue;
             applyMedia(m);
         }
+        pruneMediaEls();
         for (const ctx of audioCtxs) {
             try {
                 if (ctx.state === "closed") {
@@ -55,7 +68,7 @@
                     continue;
                 }
                 for (const src of ctx.__fgSources || []) {
-                    if (src && src.playbackRate) src.playbackRate.value = on ? 16 : 1;
+                    if (src && src.playbackRate) applyRate(src.playbackRate, "value");
                 }
             } catch { /* ignore */ }
         }
@@ -188,10 +201,18 @@
     };
 
     function applyMedia(m) {
-        if (!adActive || !m) return;
-        try { m.muted = true; } catch { /* ignore */ }
-        try { m.volume = 0; } catch { /* ignore */ }
-        try { m.playbackRate = 16; } catch { /* ignore */ }
+        if (!m) return;
+        // Chỉ hoàn tác thay đổi do MAIN thực hiện, giữ nguyên âm lượng của người nghe.
+        try {
+            if (adActive && !m.muted) {
+                mutedMedia.add(m);
+                m.muted = true;
+            } else if (!adActive && mutedMedia.delete(m)) {
+                m.muted = false;
+            }
+        } catch { /* ignore */ }
+        try { applyRate(m, "playbackRate"); } catch { /* ignore */ }
+        if (!adActive) return;
         try {
             if (isFinite(m.duration) && m.duration > 0 && m.currentTime < m.duration - 0.05) {
                 m.currentTime = m.duration;
@@ -234,7 +255,7 @@
                         ctx.__fgSources.delete(src);
                     }, { once: true });
                     if (adActive && src.playbackRate) {
-                        try { src.playbackRate.value = 16; } catch { /* ignore */ }
+                        try { applyRate(src.playbackRate, "value"); } catch { /* ignore */ }
                     }
                     return src;
                 };

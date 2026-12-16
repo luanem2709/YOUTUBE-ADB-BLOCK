@@ -19,6 +19,10 @@ const DEFAULT_SETTINGS = {
     volumeBoost: true,
     ambientGlow: true,
     customLogo: true,
+    uiTheme: "system",
+    uiFontScale: "1",
+    showActionBar: true,
+    chipOrder: ["jump", "autopip", "pip", "speed", "boost", "audio", "sleep", "snap", "loop", "hd", "share"],
 };
 
 let dailyGoal = 50;
@@ -71,10 +75,101 @@ const settingInputs = {
     volumeBoost: $("volumeBoost"),
     ambientGlow: $("ambientGlow"),
     customLogo: $("customLogo"),
+    uiTheme: $("uiTheme"),
+    uiFontScale: $("uiFontScale"),
+    showActionBar: $("showActionBar"),
 };
 
 function isCheckbox(input) {
     return input && input.type === "checkbox";
+}
+
+// ---------- Năng lực nền tảng (app iOS) ----------
+// App native inject window.__FG_IOS_PLATFORM__ để biết tính năng nào dùng được thật trên máy.
+// Trên extension desktop, cờ này không có → mọi tính năng đều hiện.
+function platformFlags() {
+    const p = (typeof window !== "undefined") ? window.__FG_IOS_PLATFORM__ : null;
+    return (p && typeof p === "object") ? p : null;
+}
+
+function isIosApp() {
+    return !!platformFlags();
+}
+
+/**
+ * Bảng năng lực: mỗi capability trả về true nếu tính năng DÙNG ĐƯỢC trên nền tảng hiện tại.
+ * App iOS: các tính năng phụ thuộc extension (ambient glow, F5 tab, thống kê xếp hạng…) không dùng được.
+ */
+const CAPABILITY_SUPPORTED = {
+    // Ánh sáng nền: content-main.js tự tắt khi window.__fgIosBridgeReady có mặt → chỉ chạy trong trình duyệt
+    ambientGlow: () => !isIosApp(),
+    // Spotify Web Player: app iOS có tab Spotify riêng nhưng lớp chặn Spotify (content-spotify.js)
+    // chỉ được nạp khi hostname là spotify.com → vẫn dùng được trong app iOS
+    spotify: () => true,
+};
+
+/** Ẩn các ô cài đặt không dùng được trên nền tảng hiện tại (kéo theo cả nhóm rỗng). */
+function applyCapabilityVisibility() {
+    const tiles = document.querySelectorAll(".setting-tile[data-capability]");
+    for (const tile of tiles) {
+        const cap = tile.getAttribute("data-capability");
+        const supported = CAPABILITY_SUPPORTED[cap];
+        const ok = supported ? supported() : true;
+        tile.toggleAttribute("data-unsupported", !ok);
+        tile.style.display = ok ? "" : "none";
+        const input = tile.querySelector("input[type='checkbox']");
+        if (input) input.disabled = !ok;
+    }
+    // Ẩn luôn nhóm (card) nếu mọi ô trong nhóm đều bị ẩn
+    for (const card of document.querySelectorAll(".fg-group[data-group]")) {
+        const own = card.querySelectorAll(".setting-tile[data-capability]");
+        let visible = 0;
+        for (const t of own) if (t.style.display !== "none") visible++;
+        // Nhóm không có ô nào bị ẩn (vd nhóm chất lượng) thì giữ nguyên
+        const allHidden = own.length > 0 && visible === 0;
+        card.style.display = allHidden ? "none" : "";
+    }
+}
+
+/** Lọc cài đặt theo từ khoá tìm kiếm (không ẩn ô bị khoá năng lực). */
+function applySettingsSearch() {
+    const input = $("settingsSearch");
+    if (!input) return;
+    const normalize = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/đ/g, "d").replace(/\s+/g, " ").trim();
+    const q = normalize(input.value);
+    let found = false;
+    for (const card of document.querySelectorAll(".fg-group[data-group]")) {
+        let anyVisible = false;
+        for (const tile of card.querySelectorAll(".setting-tile")) {
+            if (tile.hasAttribute("data-unsupported")) continue;
+            const hay = normalize((tile.dataset.search || "") + " " + tile.textContent);
+            const match = !q || hay.includes(q);
+            tile.style.display = match ? "" : "none";
+            if (match) anyVisible = true;
+        }
+        card.style.display = anyVisible ? "" : "none";
+        if (anyVisible) found = true;
+    }
+    $("settingsEmpty").hidden = !q || found;
+}
+
+/** Đổi nhãn nút theo nền tảng (trong app: mở tab nội bộ thay vì mở tab trình duyệt). */
+function applyPlatformLabels() {
+    if (!isIosApp()) return;
+    document.documentElement.classList.add("fg-ios");
+    const openYt = document.getElementById("openYoutubeBtn");
+    if (openYt) {
+        const label = openYt.childNodes[openYt.childNodes.length - 1];
+        if (label && label.nodeType === 3) label.textContent = "Mở YouTube trong app";
+    }
+    const status = document.getElementById("tabStatus");
+    if (status) status.textContent = "Đang xem trong app FUNNYGAME";
+    // Bảng điều khiển nâng cao (options.html) chỉ có ý nghĩa trong extension trình duyệt
+    const advanced = document.getElementById("openOptionsBtn");
+    if (advanced) advanced.style.display = "none";
+    const stats = document.getElementById("openStatsBtn");
+    if (stats) stats.style.display = "none";
 }
 
 let toastTimer = null;
@@ -127,6 +222,7 @@ function initTabs() {
             btn.classList.add("active");
             btn.setAttribute("aria-selected", "true");
             $("panel-" + tab).classList.add("active");
+            $("appMain").scrollTop = 0;
             moveIndicator(btn);
         });
     });
@@ -183,6 +279,12 @@ function updateBreakdown(breakdown) {
 }
 
 function updateTabStatus() {
+    if (isIosApp()) {
+        // Trong app iOS: trạng thái tab do native quản lý, không có chrome.tabs thật.
+        tabStatus.textContent = "Đang xem trong app FUNNYGAME";
+        tabStatus.classList.add("active-platform");
+        return;
+    }
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         const url = tabs?.[0]?.url || "";
         if (url.includes("open.spotify.com")) {
@@ -226,6 +328,40 @@ function applySettingsToUI(settings) {
     });
 }
 
+// ---------- Chủ đề giao diện (Tối / Sáng / OLED / Theo hệ điều hành) ----------
+// Theme được áp bằng class trên <html> để CSS chọn nhánh token tương ứng.
+// "system" -> bỏ class, để @media (prefers-color-scheme) quyết định.
+const UI_THEMES = ["system", "dark", "light", "oled"];
+const UI_FONT_SCALES = ["1", "1.12", "1.25", "1.4"];
+
+function applyUiTheme(theme) {
+    const root = document.documentElement;
+    if (!root) return;
+    const t = UI_THEMES.includes(theme) ? theme : "system";
+    root.classList.remove("theme-dark", "theme-light", "theme-oled");
+    if (t !== "system") root.classList.add("theme-" + t);
+    root.setAttribute("data-theme", t);
+    // Ép colorScheme để form control (select/checkbox) của trình duyệt cũng đổi màu
+    if (t === "light") root.style.colorScheme = "light";
+    else if (t === "dark" || t === "oled") root.style.colorScheme = "dark";
+    else root.style.colorScheme = "light dark";
+}
+
+/**
+ * Cỡ chữ giao diện (Dynamic Type).
+ * Mọi khai báo font-size trong CSS dùng calc(Npx * var(--font-scale)) nên chỉ cần
+ * đổi biến này là toàn bộ giao diện co giãn đồng bộ.
+ */
+function applyUiFontScale(scale) {
+    const root = document.documentElement;
+    if (!root) return;
+    const v = UI_FONT_SCALES.includes(String(scale)) ? String(scale) : "1";
+    root.style.setProperty("--font-scale", v);
+    // Giữ khung popup vừa khít: khi phóng chữ thì nới chiều rộng tương ứng
+    const n = Number(v);
+    root.style.setProperty("--popup-width", Math.round(392 * Math.min(n, 1.25)) + "px");
+}
+
 function getSettingsFromUI() {
     const settings = {};
     Object.keys(settingInputs).forEach((key) => {
@@ -234,6 +370,58 @@ function getSettingsFromUI() {
         settings[key] = isCheckbox(input) ? input.checked : input.value;
     });
     return settings;
+}
+
+// ---------- Thanh công cụ video: bật/tắt từng nút ----------
+// Lưu danh sách nút được bật vào settings.chipOrder (dạng mảng tên chip).
+// Bridge (ios/chrome-bridge.js) đọc cùng khoá này để ẩn/hiện chip tương ứng.
+const CHIP_KEYS = ["jump", "autopip", "pip", "speed", "boost", "audio", "sleep", "snap", "loop", "hd", "share"];
+
+function getSelectedChips() {
+    const picker = $("chipPicker");
+    if (!picker) return CHIP_KEYS.slice();
+    const on = [];
+    picker.querySelectorAll('input[data-chip]').forEach((el) => {
+        if (el.checked) on.push(el.getAttribute("data-chip"));
+    });
+    return on;
+}
+
+function applyChipsToUI(chips) {
+    const picker = $("chipPicker");
+    if (!picker) return;
+    const set = Array.isArray(chips) && chips.length ? chips : CHIP_KEYS;
+    picker.querySelectorAll('input[data-chip]').forEach((el) => {
+        el.checked = set.includes(el.getAttribute("data-chip"));
+    });
+}
+
+/** Hiện/ẩn ô chọn chip theo trạng thái bật của thanh công cụ. */
+function syncChipPickerVisibility() {
+    const toggle = $("showActionBar");
+    const picker = $("chipPicker");
+    if (!toggle || !picker) return;
+    picker.classList.toggle("is-hidden", !toggle.checked);
+}
+
+function initChipPicker() {
+    const picker = $("chipPicker");
+    if (!picker) return;
+    picker.addEventListener("change", () => {
+        const settings = getSettingsFromUI();
+        settings.chipOrder = getSelectedChips();
+        chrome.storage.local.set({ settings });
+        showToast("Đã cập nhật thanh công cụ");
+    });
+    const toggle = $("showActionBar");
+    if (toggle) {
+        toggle.addEventListener("change", () => {
+            syncChipPickerVisibility();
+            chrome.storage.local.set({ settings: getSettingsFromUI() });
+            showToast(toggle.checked ? "Đã bật thanh công cụ" : "Đã ẩn thanh công cụ");
+        });
+    }
+    syncChipPickerVisibility();
 }
 
 const licenseGate = $("licenseGate");
@@ -261,15 +449,16 @@ function setLicenseLocked(locked, expiryLabel) {
 }
 
 async function applyLicenseGate() {
-    let state = await FunnyLicense.load();
+    // includeKey: true → cần key gốc cho đường nâng cấp key cũ (thiếu token ký số)
+    let state = await FunnyLicense.load({ includeKey: true });
     // Nâng cấp từ bản cũ: đã có key nhưng chưa có token ký số → xin token từ máy chủ, không bắt nhập lại
     if (!state.ok && state.key && !state.hasToken) {
-        if (licenseHint) licenseHint.textContent = "Đang nâng cấp key lên chuẩn bảo mật mới...";
+        if (licenseHint) licenseHint.textContent = "Đang nâng cấp mã lên chuẩn bảo mật mới...";
         if (licenseKey) licenseKey.value = state.key;
         const r = await FunnyLicense.recheck();
         state = await FunnyLicense.load();
         if (!state.ok && licenseError) licenseError.textContent = (r && r.message) || "Không nâng cấp được key. Hãy bấm Kích hoạt lại.";
-        if (licenseHint) licenseHint.textContent = "Nhập key để bật chặn quảng cáo YouTube & Spotify.";
+        if (licenseHint) licenseHint.textContent = "Nhập mã kích hoạt để bật chặn quảng cáo YouTube & Spotify.";
     }
     setLicenseLocked(!state.ok, state.label);
     chrome.runtime.sendMessage({ type: "LICENSE_SYNC" });
@@ -309,6 +498,10 @@ function initPopup() {
 
             enableToggle.checked = isEnabled;
             applySettingsToUI(settings);
+            applyChipsToUI(settings.chipOrder);
+            syncChipPickerVisibility();
+            applyUiTheme(settings.uiTheme);
+            applyUiFontScale(settings.uiFontScale);
             updateMasterUI(isEnabled);
             adsBlockedCount.textContent = formatNumber(blocked);
             updateTimeSaved(blocked);
@@ -358,6 +551,16 @@ Object.keys(settingInputs).forEach((key) => {
     if (!settingInputs[key]) return;
     settingInputs[key].addEventListener("change", () => {
         chrome.storage.local.set({ settings: getSettingsFromUI() });
+        if (key === "uiTheme") {
+            applyUiTheme(settingInputs[key].value);
+            showToast("Đã đổi chủ đề giao diện");
+            return;
+        }
+        if (key === "uiFontScale") {
+            applyUiFontScale(settingInputs[key].value);
+            showToast("Đã đổi cỡ chữ giao diện");
+            return;
+        }
         showToast("Đã lưu cài đặt");
     });
 });
@@ -404,12 +607,16 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 refreshTabBtn.addEventListener("click", () => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        if (tabs?.[0]) {
-            chrome.tabs.reload(tabs[0].id);
-            showToast("Đang tải lại tab...");
-        }
-    });
+    if (chrome.tabs && typeof chrome.tabs.reload === "function") {
+        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+            if (tabs?.[0]) {
+                chrome.tabs.reload(tabs[0].id);
+                showToast("Đang tải lại trang...");
+            }
+        });
+        return;
+    }
+    showToast("Không tải lại được trang từ đây — hãy vuốt xuống để tải lại");
 });
 
 openYoutubeBtn.addEventListener("click", () => {
@@ -529,66 +736,15 @@ function initDiagCard() {
 window.__fgInitDiagCard = initDiagCard;
 
 initTabs();
+applyCapabilityVisibility();
+applyPlatformLabels();
 applyLicenseGate();
 initDiagCard();
+initChipPicker();
 
-// ---------- Giao diện điện thoại (iOS/Android): gom nhóm gập được, kiểu danh sách Cài đặt của iOS ----------
-// Chỉ chạy khi có cầu nối native iOS hoặc màn hình cảm ứng. Giao diện máy tính không bị ảnh hưởng.
-function initMobileGroups() {
-    const shell = $("appShell");
-    if (!shell) return;
-    const touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-    if (!nativeBridge() && !window.__FG_IOS_VERSION__ && !touch) return;
-    if (shell.classList.contains("fg-ios")) return;
-    shell.classList.add("fg-ios");
-
-    const cards = shell.querySelectorAll("#panel-settings .card");
-    Array.prototype.forEach.call(cards, (card, idx) => {
-        const title = card.querySelector(".card-title");
-        const stack = card.querySelector(".setting-stack");
-        if (!title || !stack) return;
-        card.classList.add("fg-group");
-        const open = idx === 0; // chỉ nhóm "Loại quảng cáo" mở sẵn
-        card.classList.toggle("fg-collapsed", !open);
-        title.setAttribute("role", "button");
-        title.setAttribute("tabindex", "0");
-        title.setAttribute("aria-expanded", open ? "true" : "false");
-
-        const count = document.createElement("span");
-        count.className = "fg-group-count";
-        title.appendChild(count);
-        const refresh = () => {
-            const boxes = stack.querySelectorAll('input[type="checkbox"]');
-            let on = 0;
-            Array.prototype.forEach.call(boxes, (b) => { if (b.checked) on++; });
-            count.textContent = boxes.length ? on + "/" + boxes.length : "";
-        };
-        refresh();
-        stack.addEventListener("change", refresh);
-        // Trạng thái công tắc được nạp bất đồng bộ từ storage → cập nhật lại sau khi nạp xong
-        setTimeout(refresh, 400);
-        setTimeout(refresh, 1500);
-
-        const toggle = () => {
-            const collapsed = card.classList.toggle("fg-collapsed");
-            title.setAttribute("aria-expanded", collapsed ? "false" : "true");
-            refresh();
-        };
-        title.addEventListener("click", toggle);
-        title.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                toggle();
-            }
-        });
-    });
-
-    // Chạm vào hàng số liệu để xem/ẩn chi tiết theo loại (mặc định ẩn cho gọn)
-    const grid = shell.querySelector(".stats-grid");
-    if (grid) {
-        grid.setAttribute("role", "button");
-        grid.setAttribute("tabindex", "0");
-        grid.addEventListener("click", () => shell.classList.toggle("fg-stats-open"));
-    }
+// Ô tìm kiếm cài đặt (chỉ hiện khi có nhiều nhóm cài đặt)
+const settingsSearchEl = $("settingsSearch");
+if (settingsSearchEl) {
+    settingsSearchEl.addEventListener("input", applySettingsSearch);
+    settingsSearchEl.addEventListener("search", applySettingsSearch);
 }
-initMobileGroups();

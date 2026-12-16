@@ -1,4 +1,12 @@
 :root {
+    /* ===== Design token FUNNYGAME =====
+       Tất cả màu của popup đều đi qua token ở đây.
+       Theme tối (mặc định) → theme sáng (prefers-color-scheme) → OLED (theo yêu cầu hệ điều hành). */
+
+    /* Hệ số cỡ chữ (Dynamic Type). 1 = mặc định; người dùng chọn trong Cài đặt.
+       Dùng để co toàn bộ giao diện popup mà không phải sửa từng rule. */
+    --font-scale: 1;
+
     --bg: #06060a;
     --surface: rgba(255, 255, 255, 0.04);
     --surface-hover: rgba(255, 255, 255, 0.07);
@@ -8,7 +16,7 @@
     --border-active: rgba(96, 165, 250, 0.45);
     --text: #f8fafc;
     --text-secondary: #c4c4d4;
-    --text-muted: #71718a;
+    --text-muted: #8f8fa8;
     --blue: #3b82f6;
     --blue-light: #93c5fd;
     --blue-deep: #1d4ed8;
@@ -28,7 +36,249 @@
     --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.35);
     --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.12);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Token phụ — dùng để theme sáng không phải ghi đè từng rule */
+    --page-bg: #020205;
+    --shell-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 30%);
+    --shell-highlight: rgba(255, 255, 255, 0.06);
+    --input-bg: rgba(0, 0, 0, 0.35);
+    --field-bg: rgba(255, 255, 255, 0.07);
+    --switch-off: #e2e8f0;
+    --modal-bg: rgba(0, 0, 0, 0.7);
+    --select-option-bg: #111118;
+    --on-accent: #ffffff;
+
+    /* Token riêng cho lớp giao diện cảm ứng (mobile/popup-mobile.css) */
+    --mobile-header-bg: rgba(6, 8, 16, 0.90);
+    --mobile-logo-bg: linear-gradient(145deg, #0c132c, #05070f);
+    --mobile-card-bg: rgba(26, 28, 40, 0.78);
+    --mobile-card-border: rgba(255, 255, 255, 0.12);
+    --mobile-tile-bg: rgba(255, 255, 255, 0.04);
+    --mobile-tile-border: rgba(255, 255, 255, 0.08);
+    --mobile-dock-bg: rgba(18, 20, 32, 0.88);
+    --mobile-dock-border: rgba(255, 255, 255, 0.14);
+    --mobile-switch-off: rgba(120, 120, 128, 0.36);
+    --mobile-switch-border: rgba(255, 255, 255, 0.12);
 }
+
+/* ===== THEME SÁNG (Apple HIG: Materials & iOS 18) ===== */
+@media (prefers-color-scheme: light) {
+    :root {
+        --bg: #f4f5f8;
+        --surface: rgba(10, 12, 24, 0.045);
+        --surface-hover: rgba(10, 12, 24, 0.075);
+        --surface-strong: rgba(10, 12, 24, 0.06);
+        --border: rgba(10, 12, 24, 0.13);
+        --border-soft: rgba(10, 12, 24, 0.08);
+        --border-active: rgba(37, 99, 235, 0.55);
+        --text: #14161f;
+        --text-secondary: #41465c;
+        --text-muted: #5c6178;
+        --blue: #2563eb;
+        --blue-light: #1d4ed8;
+        --blue-deep: #1e40af;
+        --blue-soft: rgba(37, 99, 235, 0.12);
+        --blue-glow: rgba(37, 99, 235, 0.22);
+        --success: #047857;
+        --success-soft: rgba(4, 120, 87, 0.12);
+        --danger: #b91c1c;
+        --danger-soft: rgba(185, 28, 28, 0.12);
+        --amber: #b45309;
+        --shadow-soft: 0 8px 32px rgba(15, 23, 42, 0.14);
+        --shadow-glow: 0 0 40px rgba(37, 99, 235, 0.08);
+
+        --page-bg: #e8eaf0;
+        --shell-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, transparent 40%);
+        --shell-highlight: rgba(255, 255, 255, 0.85);
+        --input-bg: rgba(255, 255, 255, 0.85);
+        --field-bg: rgba(10, 12, 24, 0.06);
+        --switch-off: #cbd5e1;
+        --modal-bg: rgba(20, 22, 31, 0.42);
+        --select-option-bg: #ffffff;
+        --on-accent: #ffffff;
+
+        --mobile-header-bg: rgba(255, 255, 255, 0.82);
+        --mobile-logo-bg: linear-gradient(145deg, #dbe6ff, #eef2fb);
+        --mobile-card-bg: rgba(255, 255, 255, 0.86);
+        --mobile-card-border: rgba(10, 12, 24, 0.1);
+        --mobile-tile-bg: rgba(10, 12, 24, 0.04);
+        --mobile-tile-border: rgba(10, 12, 24, 0.09);
+        --mobile-dock-bg: rgba(255, 255, 255, 0.9);
+        --mobile-dock-border: rgba(10, 12, 24, 0.12);
+        --mobile-switch-off: rgba(120, 120, 128, 0.32);
+        --mobile-switch-border: rgba(10, 12, 24, 0.14);
+    }
+
+    .shell::before {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+}
+
+/* ===== THEME OLED (nền đen tuyệt đối, tiết kiệm pin iPhone OLED) ===== */
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="oled"],
+    .shell[data-theme="oled"] {
+        --bg: #000000;
+        --surface: rgba(255, 255, 255, 0.045);
+        --surface-hover: rgba(255, 255, 255, 0.08);
+        --surface-strong: rgba(255, 255, 255, 0.065);
+        --border: rgba(255, 255, 255, 0.1);
+        --border-soft: rgba(255, 255, 255, 0.06);
+        --text-muted: #9a9ab2;
+        --page-bg: #000000;
+        --shell-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, transparent 30%);
+        --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.08);
+        --mobile-header-bg: rgba(0, 0, 0, 0.88);
+        --mobile-card-bg: rgba(18, 18, 22, 0.82);
+        --mobile-dock-bg: rgba(10, 10, 12, 0.9);
+    }
+}
+
+/* Tôn trọng thiết lập "tăng tương phản" của hệ điều hành (WCAG 2.2 AA) */
+@media (prefers-contrast: more) {
+    :root {
+        --text: #ffffff;
+        --text-secondary: #e8e8f2;
+        --text-muted: #b6b6cc;
+        --border: rgba(255, 255, 255, 0.24);
+        --border-soft: rgba(255, 255, 255, 0.16);
+    }
+}
+
+/* ===== THEME DO NGƯỜI DÙNG CHỌN (ghi đè cả @media prefers-color-scheme) =====
+   class trên <html>: theme-dark | theme-light | theme-oled | (không class = system) */
+:root.theme-dark {
+    --bg: #06060a;
+    --surface: rgba(255, 255, 255, 0.04);
+    --surface-hover: rgba(255, 255, 255, 0.07);
+    --surface-strong: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-soft: rgba(255, 255, 255, 0.05);
+    --border-active: rgba(96, 165, 250, 0.45);
+    --text: #f8fafc;
+    --text-secondary: #c4c4d4;
+    --text-muted: #8f8fa8;
+    --blue: #3b82f6;
+    --blue-light: #93c5fd;
+    --blue-deep: #1d4ed8;
+    --blue-soft: rgba(59, 130, 246, 0.14);
+    --blue-glow: rgba(59, 130, 246, 0.35);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.14);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --amber: #fbbf24;
+    --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.35);
+    --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.12);
+    --page-bg: #020205;
+    --shell-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 30%);
+    --shell-highlight: rgba(255, 255, 255, 0.06);
+    --input-bg: rgba(0, 0, 0, 0.35);
+    --field-bg: rgba(255, 255, 255, 0.07);
+    --switch-off: #e2e8f0;
+    --modal-bg: rgba(0, 0, 0, 0.7);
+    --select-option-bg: #111118;
+
+    --mobile-header-bg: rgba(6, 8, 16, 0.90);
+    --mobile-logo-bg: linear-gradient(145deg, #0c132c, #05070f);
+    --mobile-card-bg: rgba(26, 28, 40, 0.78);
+    --mobile-card-border: rgba(255, 255, 255, 0.12);
+    --mobile-tile-bg: rgba(255, 255, 255, 0.04);
+    --mobile-tile-border: rgba(255, 255, 255, 0.08);
+    --mobile-dock-bg: rgba(18, 20, 32, 0.88);
+    --mobile-dock-border: rgba(255, 255, 255, 0.14);
+    --mobile-switch-off: rgba(120, 120, 128, 0.36);
+    --mobile-switch-border: rgba(255, 255, 255, 0.12);
+}
+
+:root.theme-light {
+    --bg: #f4f5f8;
+    --surface: rgba(10, 12, 24, 0.045);
+    --surface-hover: rgba(10, 12, 24, 0.075);
+    --surface-strong: rgba(10, 12, 24, 0.06);
+    --border: rgba(10, 12, 24, 0.13);
+    --border-soft: rgba(10, 12, 24, 0.08);
+    --border-active: rgba(37, 99, 235, 0.55);
+    --text: #14161f;
+    --text-secondary: #41465c;
+    --text-muted: #5c6178;
+    --blue: #2563eb;
+    --blue-light: #1d4ed8;
+    --blue-deep: #1e40af;
+    --blue-soft: rgba(37, 99, 235, 0.12);
+    --blue-glow: rgba(37, 99, 235, 0.22);
+    --success: #047857;
+    --success-soft: rgba(4, 120, 87, 0.12);
+    --danger: #b91c1c;
+    --danger-soft: rgba(185, 28, 28, 0.12);
+    --amber: #b45309;
+    --shadow-soft: 0 8px 32px rgba(15, 23, 42, 0.14);
+    --shadow-glow: 0 0 40px rgba(37, 99, 235, 0.08);
+    --page-bg: #e8eaf0;
+    --shell-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, transparent 40%);
+    --shell-highlight: rgba(255, 255, 255, 0.85);
+    --input-bg: rgba(255, 255, 255, 0.85);
+    --field-bg: rgba(10, 12, 24, 0.06);
+    --switch-off: #cbd5e1;
+    --modal-bg: rgba(20, 22, 31, 0.42);
+    --select-option-bg: #ffffff;
+
+    --mobile-header-bg: rgba(255, 255, 255, 0.82);
+    --mobile-logo-bg: linear-gradient(145deg, #dbe6ff, #eef2fb);
+    --mobile-card-bg: rgba(255, 255, 255, 0.86);
+    --mobile-card-border: rgba(10, 12, 24, 0.1);
+    --mobile-tile-bg: rgba(10, 12, 24, 0.04);
+    --mobile-tile-border: rgba(10, 12, 24, 0.09);
+    --mobile-dock-bg: rgba(255, 255, 255, 0.9);
+    --mobile-dock-border: rgba(10, 12, 24, 0.12);
+    --mobile-switch-off: rgba(120, 120, 128, 0.32);
+    --mobile-switch-border: rgba(10, 12, 24, 0.14);
+}
+
+:root.theme-oled {
+    --bg: #000000;
+    --surface: rgba(255, 255, 255, 0.045);
+    --surface-hover: rgba(255, 255, 255, 0.08);
+    --surface-strong: rgba(255, 255, 255, 0.065);
+    --border: rgba(255, 255, 255, 0.1);
+    --border-soft: rgba(255, 255, 255, 0.06);
+    --border-active: rgba(96, 165, 250, 0.5);
+    --text: #f8fafc;
+    --text-secondary: #c4c4d4;
+    --text-muted: #9a9ab2;
+    --blue: #3b82f6;
+    --blue-light: #93c5fd;
+    --blue-deep: #1d4ed8;
+    --blue-soft: rgba(59, 130, 246, 0.16);
+    --blue-glow: rgba(59, 130, 246, 0.3);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.14);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --amber: #fbbf24;
+    --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.6);
+    --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.08);
+    --page-bg: #000000;
+    --shell-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, transparent 30%);
+    --shell-highlight: rgba(255, 255, 255, 0.06);
+    --input-bg: rgba(255, 255, 255, 0.04);
+    --field-bg: rgba(255, 255, 255, 0.08);
+    --switch-off: #e2e8f0;
+    --modal-bg: rgba(0, 0, 0, 0.82);
+    --select-option-bg: #0a0a0a;
+
+    --mobile-header-bg: rgba(0, 0, 0, 0.88);
+    --mobile-logo-bg: linear-gradient(145deg, #0c132c, #05070f);
+    --mobile-card-bg: rgba(18, 18, 22, 0.82);
+    --mobile-card-border: rgba(255, 255, 255, 0.11);
+    --mobile-tile-bg: rgba(255, 255, 255, 0.05);
+    --mobile-tile-border: rgba(255, 255, 255, 0.09);
+    --mobile-dock-bg: rgba(10, 10, 12, 0.9);
+    --mobile-dock-border: rgba(255, 255, 255, 0.13);
+    --mobile-switch-off: rgba(120, 120, 128, 0.36);
+    --mobile-switch-border: rgba(255, 255, 255, 0.12);
+}
+
 
 * {
     margin: 0;
@@ -37,29 +287,31 @@
 }
 
 body {
-    width: 392px;
-    min-height: 560px;
+    width: var(--popup-width, 392px);
+    min-height: 0;
     font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: #020205;
+    background: var(--page-bg);
     color: var(--text);
-    padding: 10px;
+    padding: 6px;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
+    max-width: 100%;
 }
 
 .shell {
     display: flex;
     flex-direction: column;
-    min-height: 540px;
-    border-radius: var(--radius-shell);
+    min-height: 0;
+    border-radius: 18px;
     overflow: hidden;
     background:
         radial-gradient(ellipse 100% 60% at 50% -10%, rgba(59, 130, 246, 0.2), transparent 55%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 30%),
+        var(--shell-tint),
         var(--bg);
     border: 1px solid var(--border);
     box-shadow: var(--shadow-soft), var(--shadow-glow);
     position: relative;
+    max-height: 588px;
 }
 
 .shell::before {
@@ -68,34 +320,35 @@ body {
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 0 var(--shell-highlight);
 }
 
 /* Header */
 .header {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 18px 18px 14px;
+    gap: 10px;
+    padding: 10px 14px;
+    flex-shrink: 0;
 }
 
 .logo-wrap {
-    width: 58px;
-    height: 58px;
-    border-radius: 20px;
-    background: linear-gradient(145deg, var(--blue-soft), rgba(255, 255, 255, 0.05));
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, var(--blue-soft), var(--surface-hover));
     border: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     flex-shrink: 0;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    box-shadow: none;
 }
 
 .logo-wrap img {
-    width: 50px;
-    height: 50px;
+    width: 36px;
+    height: 36px;
     object-fit: contain;
     border-radius: 14px;
 }
@@ -103,10 +356,14 @@ body {
 .header-info {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1px 8px;
 }
 
 .header-info h1 {
-    font-size: 17px;
+    font-size: calc(15px * var(--font-scale, 1));
     font-weight: 800;
     letter-spacing: 0.4px;
     text-transform: uppercase;
@@ -114,15 +371,16 @@ body {
 }
 
 .header-info p {
-    font-size: 11px;
+    font-size: calc(11px * var(--font-scale, 1));
     color: var(--text-muted);
-    margin-top: 3px;
+    margin-top: 0;
     font-weight: 500;
+    flex-basis: 100%;
 }
 
 .header-expiry {
     margin-top: 6px;
-    font-size: 11px;
+    font-size: calc(11px * var(--font-scale, 1));
     color: var(--success);
     font-weight: 600;
 }
@@ -144,7 +402,7 @@ body {
 }
 
 .license-hint {
-    font-size: 12px;
+    font-size: calc(12px * var(--font-scale, 1));
     color: var(--text-muted);
     line-height: 1.5;
     margin-bottom: 12px;
@@ -153,12 +411,12 @@ body {
 .license-input {
     width: 100%;
     box-sizing: border-box;
-    background: rgba(0, 0, 0, 0.35);
+    background: var(--input-bg);
     border: 1px solid var(--border);
     color: var(--text);
     border-radius: var(--radius-md);
     padding: 12px 14px;
-    font-size: 13px;
+    font-size: calc(13px * var(--font-scale, 1));
     letter-spacing: 0.6px;
     outline: none;
     margin-bottom: 8px;
@@ -170,15 +428,15 @@ body {
 
 .license-error {
     min-height: 16px;
-    font-size: 11px;
+    font-size: calc(11px * var(--font-scale, 1));
     color: var(--danger);
     margin-bottom: 10px;
 }
 
 .badge {
-    font-size: 9px;
+    font-size: calc(10px * var(--font-scale, 1));
     font-weight: 700;
-    padding: 4px 10px;
+    padding: 3px 7px;
     border-radius: var(--radius-pill);
     letter-spacing: 0.2px;
 }
@@ -204,9 +462,11 @@ body {
 /* Content area */
 .content {
     flex: 1;
-    padding: 0 14px 8px;
+    padding: 0 10px;
     overflow-y: auto;
-    scrollbar-width: none;
+    scrollbar-width: thin;
+    min-height: 0;
+    scrollbar-color: var(--border-active) transparent;
 }
 
 .content::-webkit-scrollbar {
@@ -226,9 +486,9 @@ body {
 .card {
     background: var(--surface);
     border: 1px solid var(--border-soft);
-    border-radius: var(--radius-xl);
-    padding: 16px;
-    margin-bottom: 10px;
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
     transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
 }
 
@@ -237,13 +497,107 @@ body {
 }
 
 .card-title {
-    font-size: 10px;
+    font-size: calc(10px * var(--font-scale, 1));
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 1px;
     color: var(--text-muted);
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     padding-left: 2px;
+}
+
+/* Gợi ý nhỏ dưới tiêu đề nhóm */
+.group-hint {
+    font-size: calc(11px * var(--font-scale, 1));
+    line-height: 1.45;
+    color: var(--text-muted);
+    margin: -6px 0 12px;
+    padding-left: 2px;
+}
+
+/* Bộ chọn nút của thanh công cụ video (chip picker) */
+.chip-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 4px 2px 2px;
+}
+
+.chip-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px; /* Apple HIG: vùng chạm tối thiểu 44pt */
+    padding: 8px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: calc(12px * var(--font-scale, 1));
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+/* Checkbox native bị ẩn (như .toggle) — vùng chạm thật là cả nhãn 44pt */
+.chip-option input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+    margin: 0;
+    pointer-events: none;
+}
+
+/* Ô tick tự vẽ */
+.chip-option::before {
+    content: "";
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    border-radius: 5px;
+    border: 1.5px solid var(--border-active);
+    background: transparent;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    position: relative;
+}
+
+.chip-option:has(input:checked)::before {
+    background: var(--blue);
+    border-color: var(--blue);
+}
+
+/* Dấu tick vẽ bằng 2 đường (không dùng ký tự emoji) */
+.chip-option:has(input:checked)::after {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    width: 4px;
+    height: 8px;
+    margin-top: -5px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+.chip-option:has(input:checked) {
+    border-color: var(--border-active);
+    background: var(--blue-soft);
+    color: var(--text);
+}
+
+.chip-option:hover {
+    border-color: var(--border-active);
+}
+
+/* Ẩn nhóm chip khi thanh công cụ đã tắt */
+.chip-picker.is-hidden {
+    display: none;
 }
 
 /* Master toggle */
@@ -255,12 +609,12 @@ body {
 }
 
 .master-info h2 {
-    font-size: 15px;
+    font-size: calc(15px * var(--font-scale, 1));
     font-weight: 700;
 }
 
 .master-info p {
-    font-size: 11px;
+    font-size: calc(11px * var(--font-scale, 1));
     color: var(--text-muted);
     margin-top: 4px;
     line-height: 1.45;
@@ -300,7 +654,7 @@ body {
     position: absolute;
     inset: 0;
     cursor: pointer;
-    background: rgba(255, 255, 255, 0.07);
+    background: var(--field-bg);
     border-radius: var(--radius-pill);
     border: 1px solid var(--border);
     transition: all 0.3s var(--ease);
@@ -314,7 +668,7 @@ body {
     left: 3px;
     top: 50%;
     transform: translateY(-50%);
-    background: #e2e8f0;
+    background: var(--switch-off);
     border-radius: 50%;
     transition: all 0.3s var(--ease);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -353,18 +707,19 @@ body {
 /* Stats */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    margin-bottom: 10px;
 }
 
 .stat-card {
-    background: var(--surface-strong);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-lg);
-    padding: 14px 8px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 2px 3px;
     text-align: center;
     transition: transform 0.25s var(--ease);
+    overflow-wrap: anywhere;
 }
 
 .stat-card:hover {
@@ -373,10 +728,11 @@ body {
 }
 
 .stat-val {
-    font-size: 21px;
+    font-size: calc(19px * var(--font-scale, 1));
     font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.3px;
+    font-variant-numeric: tabular-nums;
 }
 
 .stat-val.blue { color: var(--blue-light); }
@@ -384,34 +740,34 @@ body {
 .stat-val.amber { color: var(--amber); }
 
 .stat-lbl {
-    font-size: 8px;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    font-weight: 700;
-    margin-top: 6px;
+    font-size: calc(11px * var(--font-scale, 1));
+    color: var(--text-secondary);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+    margin-top: 3px;
     line-height: 1.35;
 }
 
 .progress-wrap {
-    background: var(--surface-strong);
+    background: transparent;
     border-radius: var(--radius-lg);
-    padding: 12px 14px;
-    border: 1px solid var(--border-soft);
+    padding: 0 2px;
+    border: none;
 }
 
 .progress-header {
     display: flex;
     justify-content: space-between;
-    font-size: 10px;
+    font-size: calc(11px * var(--font-scale, 1));
     color: var(--text-muted);
-    margin-bottom: 8px;
+    margin-bottom: 5px;
     font-weight: 600;
 }
 
 .progress-bar {
-    height: 8px;
-    background: rgba(255, 255, 255, 0.06);
+    height: 5px;
+    background: var(--border);
     border-radius: var(--radius-pill);
     overflow: hidden;
 }
@@ -426,66 +782,66 @@ body {
 }
 
 .tab-status {
-    font-size: 10px;
+    font-size: calc(10px * var(--font-scale, 1));
     color: var(--blue-light);
     margin-top: 6px;
     font-weight: 600;
-    padding: 4px 10px;
-    background: var(--blue-soft);
+    padding: 0;
+    background: transparent;
     border-radius: var(--radius-pill);
     display: inline-block;
-    border: 1px solid rgba(96, 165, 250, 0.2);
+    border: none;
 }
 
 .tab-status.active-platform {
     color: var(--success);
-    background: var(--success-soft);
+    background: transparent;
     border-color: rgba(52, 211, 153, 0.28);
 }
 
 .breakdown-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-top: 12px;
+    gap: 0 18px;
+    margin-top: 7px;
 }
 
 .breakdown-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 12px;
-    background: var(--surface-strong);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-md);
-    font-size: 10px;
-    color: var(--text-muted);
+    padding: 4px 2px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    font-size: calc(11px * var(--font-scale, 1));
+    color: var(--text-secondary);
     font-weight: 600;
 }
 
 .breakdown-item strong {
     color: var(--blue-light);
-    font-size: 13px;
+    font-size: calc(13px * var(--font-scale, 1));
 }
 
 /* Setting tiles */
 .setting-stack {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 0;
 }
 
 .setting-tile {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px;
+    gap: 8px;
+    padding: 8px 4px;
     min-height: 56px; /* Apple HIG: đảm bảo vùng chạm ≥44pt kể cả padding */
-    background: var(--surface-strong);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-lg);
-    transition: all 0.25s var(--ease);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    transition: background 0.2s ease;
 }
 
 .setting-tile:hover {
@@ -501,15 +857,15 @@ body {
 }
 
 .setting-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: var(--radius-md);
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
     background: var(--blue-soft);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    margin-right: 12px;
+    margin-right: 9px;
 }
 
 .setting-icon svg {
@@ -519,15 +875,73 @@ body {
 }
 
 .setting-text h3 {
-    font-size: 12px;
+    font-size: calc(12px * var(--font-scale, 1));
     font-weight: 650;
 }
 
 .setting-text p {
-    font-size: 10px;
-    color: var(--text-muted);
+    font-size: calc(11px * var(--font-scale, 1));
+    color: var(--text-secondary);
     margin-top: 2px;
     line-height: 1.4;
+}
+
+/* Ô tìm kiếm cài đặt */
+.settings-search-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    margin-bottom: 6px;
+    background: var(--bg);
+    padding-bottom: 4px;
+}
+
+.settings-search {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    color: var(--text);
+    font: inherit;
+    font-size: calc(13px * var(--font-scale, 1));
+    /* 16px trên iOS để không bị Safari/ WKWebView tự zoom khi focus */
+    min-height: 40px;
+    padding: 9px 16px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.settings-search::placeholder {
+    color: var(--text-muted);
+}
+
+.settings-search:focus {
+    border-color: var(--border-active);
+}
+
+.settings-search::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* Nhóm cài đặt */
+.fg-group {
+    scroll-margin-top: 56px;
+}
+
+/* Ghi chú năng lực nền tảng: hiện khi tính năng KHÔNG dùng được trên máy này */
+.fg-cap-note {
+    display: none;
+    font-size: calc(9.5px * var(--font-scale, 1));
+    color: var(--amber);
+    margin-top: 3px;
+    line-height: 1.35;
+}
+
+.setting-tile.fg-cap-off {
+    opacity: 0.72;
 }
 
 /* Features */
@@ -543,7 +957,7 @@ body {
     align-items: flex-start;
     gap: 10px;
     padding: 12px 14px;
-    font-size: 11px;
+    font-size: calc(11px * var(--font-scale, 1));
     color: var(--text-secondary);
     line-height: 1.45;
     background: var(--surface-strong);
@@ -564,7 +978,7 @@ body {
     border: 1px solid rgba(96, 165, 250, 0.2);
     border-radius: var(--radius-xl);
     padding: 14px 16px;
-    font-size: 11px;
+    font-size: calc(11px * var(--font-scale, 1));
     color: var(--text-secondary);
     line-height: 1.55;
     margin-top: 10px;
@@ -574,25 +988,25 @@ body {
     color: var(--blue-light);
     display: block;
     margin-bottom: 6px;
-    font-size: 11px;
+    font-size: calc(11px * var(--font-scale, 1));
 }
 
 /* Buttons */
 .btn-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px;
     margin-bottom: 4px;
 }
 
 .btn {
     border: 1px solid var(--border-soft);
-    border-radius: var(--radius-lg);
+    border-radius: 11px;
     background: var(--surface);
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: calc(12px * var(--font-scale, 1));
     font-weight: 700;
-    padding: 12px 10px;
+    padding: 8px 6px;
     min-height: 44px; /* Apple HIG: vùng chạm tối thiểu 44pt */
     cursor: pointer;
     display: flex;
@@ -617,19 +1031,19 @@ body {
 
 .btn-primary:hover {
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.32), rgba(59, 130, 246, 0.14));
-    color: #fff;
+    color: var(--text);
     box-shadow: 0 6px 20px var(--blue-glow);
 }
 
 .btn-danger {
-    color: #fca5a5;
+    color: var(--danger);
     border-color: rgba(248, 113, 113, 0.2);
 }
 
 .btn-danger:hover {
     background: var(--danger-soft);
     border-color: rgba(248, 113, 113, 0.35);
-    color: #fff;
+    color: var(--danger);
 }
 
 .btn svg {
@@ -648,13 +1062,14 @@ body {
     display: flex;
     align-items: stretch;
     gap: 4px;
-    margin: 8px 12px 12px;
+    margin: 0 10px 9px;
     padding: 6px;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--surface);
     border: 1px solid var(--border-soft);
-    border-radius: var(--radius-xl);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
+    border-radius: 14px;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    flex-shrink: 0;
 }
 
 .dock-indicator {
@@ -665,7 +1080,7 @@ body {
     width: 0;
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(59, 130, 246, 0.12));
     border: 1px solid rgba(96, 165, 250, 0.25);
-    border-radius: var(--radius-lg);
+    border-radius: 10px;
     transition: transform 0.38s var(--ease), width 0.38s var(--ease);
     pointer-events: none;
     box-shadow: 0 4px 16px rgba(59, 130, 246, 0.15);
@@ -678,17 +1093,19 @@ body {
     border: none;
     background: transparent;
     color: var(--text-muted);
-    font-size: 9px;
+    font-size: calc(11px * var(--font-scale, 1));
     font-weight: 700;
-    padding: 10px 4px 8px;
+    padding: 6px 2px;
     min-height: 44px; /* Apple HIG: vùng chạm tối thiểu 44pt */
-    border-radius: var(--radius-lg);
+    border-radius: 10px;
     cursor: pointer;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     gap: 5px;
     transition: color 0.25s var(--ease);
+    justify-content: center;
+    flex-wrap: wrap;
 }
 
 .dock-item:hover {
@@ -725,12 +1142,12 @@ body {
 
 /* Footer */
 .footer {
-    padding: 0 18px 6px;
+    padding: 4px 8px 7px;
     text-align: center;
 }
 
 .footer p {
-    font-size: 10px;
+    font-size: calc(10px * var(--font-scale, 1));
     color: var(--text-muted);
 }
 
@@ -754,10 +1171,10 @@ body {
     bottom: 88px;
     left: 50%;
     transform: translateX(-50%) translateY(80px);
-    background: rgba(12, 14, 22, 0.95);
+    background: var(--bg);
     border: 1px solid var(--border-active);
     color: var(--text);
-    font-size: 11px;
+    font-size: calc(11px * var(--font-scale, 1));
     font-weight: 600;
     padding: 11px 18px;
     border-radius: var(--radius-pill);
@@ -766,7 +1183,10 @@ body {
     pointer-events: none;
     transition: all 0.35s var(--ease);
     z-index: 100;
-    white-space: nowrap;
+    width: max-content;
+    max-width: 92%;
+    overflow-wrap: anywhere;
+    text-align: center;
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
 }
@@ -780,7 +1200,7 @@ body {
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.7);
+    background: var(--modal-bg);
     display: none;
     align-items: center;
     justify-content: center;
@@ -795,7 +1215,7 @@ body {
 }
 
 .modal {
-    background: rgba(12, 14, 22, 0.98);
+    background: var(--bg);
     border: 1px solid var(--border);
     border-radius: var(--radius-shell);
     padding: 22px;
@@ -805,13 +1225,13 @@ body {
 }
 
 .modal h3 {
-    font-size: 15px;
+    font-size: calc(15px * var(--font-scale, 1));
     margin-bottom: 8px;
     font-weight: 700;
 }
 
 .modal p {
-    font-size: 11px;
+    font-size: calc(11px * var(--font-scale, 1));
     color: var(--text-muted);
     line-height: 1.55;
     margin-bottom: 18px;
@@ -853,16 +1273,23 @@ body {
 .fg-select {
     flex-shrink: 0;
     min-width: 92px;
-    padding: 6px 10px;
+    min-height: 44px; /* Apple HIG: vùng chạm tối thiểu 44pt */
+    padding: 8px 10px;
     border-radius: 10px;
     border: 1px solid var(--border);
     background: var(--surface-strong);
     color: var(--text);
     font: inherit;
-    font-size: 12px;
+    font-size: calc(12px * var(--font-scale, 1));
     cursor: pointer;
     outline: none;
 }
 .fg-select:focus { border-color: var(--border-active); }
 .fg-select:disabled { opacity: 0.45; cursor: not-allowed; }
-.fg-select option { background: #111118; color: var(--text); }
+.fg-select option { background: var(--select-option-bg); color: var(--text); }
+
+.header-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+#settingsEmpty { padding: 18px 8px; color: var(--text-secondary); text-align: center; font-size: calc(13px * var(--font-scale, 1)); }
+.stat-card + .stat-card { border-left: 1px solid var(--border); }
+.breakdown-item:nth-child(n+3), .setting-tile + .setting-tile { box-shadow: inset 0 1px var(--border-soft); }
+.btn:focus-visible, .dock-item:focus-visible, .toggle input:focus-visible + .toggle-track { outline: 2px solid var(--blue-light); outline-offset: 2px; }

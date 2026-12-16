@@ -44,10 +44,10 @@
     const SKIP_AD_SELECTORS = [
         '[data-testid="skip-ad-button"]',
         '[data-testid="ad-skip-button"]',
-        'button[aria-label*="Skip ad" i]',
+        'button[aria-label~="Skip" i][aria-label~="ad" i]',
+        'button[aria-label~="Skip" i][aria-label~="ads" i]',
         'button[aria-label*="Skip advert" i]',
         'button[aria-label*="Bỏ qua quảng cáo" i]',
-        'button[aria-label*="Skip" i][aria-label*="ad" i]',
     ];
     let SKIP_AD_SELECTOR_STR = SKIP_AD_SELECTORS.join(",");
 
@@ -71,8 +71,7 @@
         SKIP_AD_SELECTOR_STR = SKIP_AD_SELECTORS.concat(skip).join(",");
     }
 
-    let mutedByUs = false;
-    let ratedByUs = false;
+    const mutedByUs = new WeakSet();
     let tabMutedByUs = false;
     // Tốc độ phát GỐC của từng phần tử media (người dùng có thể đang xem ở 1.5x…)
     const savedRates = new WeakMap();
@@ -154,14 +153,6 @@
         } catch { /* ignore */ }
     }
 
-    function isPlaybackActive() {
-        const bar = getNowPlayingBar() || document;
-        const btn = bar.querySelector('[data-testid="control-button-playpause"]');
-        if (!btn) return true;
-        const label = (btn.getAttribute("aria-label") || "").toLowerCase();
-        return label.includes("pause") || label.includes("tạm dừng") || label.includes("tam dung");
-    }
-
     function shortAdMediaPlaying() {
         for (const m of mediaElements()) {
             if (!m.paused && isFinite(m.duration) && m.duration > 0 && m.duration <= 40)
@@ -178,12 +169,10 @@
         // Cụm chữ màn QC rất đặc thù → dùng "includes" ở đây là an toàn.
         if (AD_BREAK_PHRASES.some((k) => text.includes(k))) return true;
 
-        const trackLink = widget.querySelector(
+        // Thời lượng ngắn không chứng minh đây là QC. Tên bài có thể trùng nhãn QC.
+        return AD_LABELS.includes(text.trim()) && !widget.querySelector(
             'a[href*="/track/"], a[href*="/album/"], a[href*="/playlist/"], a[href*="/artist/"], a[href*="/episode/"], [data-testid="context-item-link"]'
         );
-        if (isPlaybackActive() && !trackLink && text.trim().length > 0 && shortAdMediaPlaying())
-            return true;
-        return false;
     }
 
     function hasBox(el) {
@@ -233,12 +222,14 @@
     function isAdPlaying() {
         const skipBtn = document.querySelector(SKIP_AD_SELECTOR_STR);
         if (skipBtn && hasBox(skipBtn)) return true;
-        if (mediaSessionLooksLikeAd()) return true;
-
         const widget = getNowPlayingWidget();
         if (widget && widgetLooksLikeAd(widget)) return true;
 
         if (pageHasAdBreak()) return true;
+
+        // Bài hát/podcast có tên trùng nhãn quảng cáo vẫn là nội dung thật.
+        if (widget && widget.querySelector('a[href*="/track/"], a[href*="/episode/"]')) return false;
+        if (mediaSessionLooksLikeAd()) return true;
 
         const title = (document.title || "").trim().toLowerCase();
         // Chỉ coi là QC khi tiêu đề trang BẰNG ĐÚNG nhãn QC (không dùng "includes" —
@@ -283,6 +274,17 @@
         return false;
     }
 
+    function silenceMedia(m) {
+        if (!m.muted) {
+            mutedByUs.add(m);
+            m.muted = true;
+        }
+        if (m.playbackRate !== 16) {
+            if (!savedRates.has(m)) savedRates.set(m, m.playbackRate);
+            m.playbackRate = 16;
+        }
+    }
+
     function handleAd() {
         postAdState(true);
         setTabMuted(true);
@@ -290,14 +292,7 @@
         const media = mediaElements();
         for (let i = 0; i < media.length; i++) {
             const m = media[i];
-            if (!m.muted) { m.muted = true; mutedByUs = true; }
-            if (m.playbackRate !== 16) {
-                // Nhớ tốc độ GỐC của người dùng để khôi phục đúng sau QC
-                // (trước đây luôn trả về 1 → người nghe ở 1.5x bị đổi về 1x).
-                savedRates.set(m, m.playbackRate);
-                m.playbackRate = 16;
-                ratedByUs = true;
-            }
+            silenceMedia(m);
             try {
                 if (isFinite(m.duration) && m.duration > 0 && m.currentTime < m.duration - 0.2) {
                     m.currentTime = m.duration;
@@ -314,15 +309,10 @@
         const media = mediaElements();
         for (let i = 0; i < media.length; i++) {
             const m = media[i];
-            if (ratedByUs && m.playbackRate === 16) {
-                const saved = savedRates.get(m);
-                m.playbackRate = (typeof saved === "number" && isFinite(saved) && saved > 0 && saved <= 16) ? saved : 1;
-            }
-            if (mutedByUs && m.muted) m.muted = false;
+            if (savedRates.has(m) && m.playbackRate === 16) m.playbackRate = savedRates.get(m);
+            if (mutedByUs.delete(m) && m.muted) m.muted = false;
             savedRates.delete(m);
         }
-        mutedByUs = false;
-        ratedByUs = false;
     }
 
     function hideAdUI() {
@@ -360,10 +350,7 @@
         const m = e.target;
         if (!m || (m.tagName !== "VIDEO" && m.tagName !== "AUDIO")) return;
         if (!isEnabled || !blockSpotify) return;
-        if (adActive && m.playbackRate !== 16) {
-            m.playbackRate = 16;
-            m.muted = true;
-        }
+        if (adActive && m.playbackRate !== 16) silenceMedia(m);
     }, true);
 
     function todayKey() {

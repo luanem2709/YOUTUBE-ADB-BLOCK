@@ -161,28 +161,22 @@ html.fg-hide-upsell ytmusic-popup-container tp-yt-paper-dialog:has(ytmusic-mealb
     display: none !important;
 }
 
-/* Premium: nút Hình trong hình trên thanh điều khiển */
-.fg-pip-button {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-}
-.fg-pip-button svg {
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-}
-
-/* Nút "Nhảy tới đoạn hay nhất" */
+/* Giữ vùng bấm gốc của YouTube, giới hạn kích thước biểu tượng. */
+.fg-pip-button,
 .fg-jump-button {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
 }
+.fg-pip-button svg,
 .fg-jump-button svg {
-    width: 100%;
-    height: 100%;
+    width: min(100%, 36px);
+    height: min(100%, 36px);
     pointer-events: none;
+}
+.fg-pip-button:focus-visible, .fg-jump-button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -3px;
 }
 
 /* Thông báo nhỏ trên trình phát (SponsorBlock, Jump ahead) */
@@ -192,13 +186,20 @@ html.fg-hide-upsell ytmusic-popup-container tp-yt-paper-dialog:has(ytmusic-mealb
     bottom: 64px;
     transform: translate(-50%, 8px);
     z-index: 70;
-    max-width: 80%;
-    padding: 8px 14px;
-    border-radius: 18px;
+    width: max-content;
+    max-width: 88%;
+    box-sizing: border-box;
+    padding: 6px 12px;
+    border-radius: 12px;
     background: rgba(15, 15, 20, 0.86);
     color: #fff;
     font: 500 13px/1.4 "Roboto", "Segoe UI", Arial, sans-serif;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
     pointer-events: none;
@@ -208,6 +209,9 @@ html.fg-hide-upsell ytmusic-popup-container tp-yt-paper-dialog:has(ytmusic-mealb
 .fg-toast.fg-toast-show {
     opacity: 1;
     transform: translate(-50%, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+    .fg-toast { transition: none; }
 }
 
 /* Hiệu ứng ánh sáng nền kiểu "Ambient light": canvas .fg-ambient nằm sau trang (gắn vào <body>).

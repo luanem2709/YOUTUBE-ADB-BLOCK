@@ -1,7 +1,6 @@
 let isEnabled = false;
 let msgToken = null;
 let adsBlockedCount = 0;
-let debounceTimer = null;
 let whitelistChannels = [];
 let cachedWhitelisted = false;
 let lastWhitelistCheckAt = 0;
@@ -10,7 +9,6 @@ let ytLoggedIn = null;
 let currentUserKey = "";
 let currentUser = { id: "guest", name: "Khách", avatar: "" };
 let userDetectTimer = null;
-const DEBOUNCE_DELAY = 80;
 const hiddenElements = new WeakSet();
 
 // Hàng đợi ghi chrome.storage.local — tránh race condition đọc→sửa→ghi trên cùng một key
@@ -141,7 +139,6 @@ function applyEnabled(enabledFlag, licensed) {
         startAdTick();
         window.postMessage({ type: "FG_RESUME_PLAY" }, "*");
     } else {
-        if (typeof stopObserver === "function") stopObserver();
         stopAdTick();
         // Tắt bảo vệ → gỡ ẩn quảng cáo mua sắm (nếu không, sản phẩm vẫn bị ẩn vĩnh viễn)
         restoreShoppingAds();
@@ -191,6 +188,7 @@ const BANNER_SELECTORS = [
     "#panels ytd-ads-engagement-panel-content-renderer",
 ];
 let BANNER_SELECTOR_STR = BANNER_SELECTORS.join(",");
+let hasExtraBanners = false;
 
 // ---------- Cấu hình từ xa (selector mới tải từ GitHub, không cần phát hành bản mới) ----------
 let remoteYt = null;
@@ -224,7 +222,9 @@ function cleanAdSpeed(sp) {
 function applyRemoteConfig(cfg) {
     const yt = cfg && typeof cfg === "object" && cfg.yt && typeof cfg.yt === "object" ? cfg.yt : {};
     const banners = cleanSelectors(yt.banners);
-    BANNER_SELECTOR_STR = BANNER_SELECTORS.concat(banners.filter((b) => !BANNER_SELECTORS.includes(b))).join(",");
+    const extra = banners.filter((b) => !BANNER_SELECTORS.includes(b));
+    hasExtraBanners = extra.length > 0;
+    BANNER_SELECTOR_STR = BANNER_SELECTORS.concat(extra).join(",");
     applyRemoteShopping(yt.shopping);
     remoteYt = {
         adSignals: cleanSelectors(yt.adSignals),
@@ -273,11 +273,13 @@ function initialize() {
         if (changes.remoteConfig) {
             applyRemoteConfig(changes.remoteConfig.newValue);
             syncConfigToMain();
+            markPageChanged();
         }
         if (changes.settings) {
             settings = { ...DEFAULT_SETTINGS, ...changes.settings.newValue };
             // Tắt "Quảng cáo mua sắm" → gỡ inline style đã đặt, để sản phẩm hiện lại
             if (settings.blockShopping === false) restoreShoppingAds();
+            syncPageObserver();
             syncConfigToMain();
             if (isEnabled) handleAds(true);
         }
@@ -449,6 +451,7 @@ function adTickFn() {
 }
 
 function startAdTick() {
+    syncPageObserver();
     if (adTick) return;
     adTickSlow = document.visibilityState === "hidden";
     adTick = setInterval(adTickFn, adTickSlow ? AD_TICK_SLOW : AD_TICK_FAST);
@@ -463,22 +466,63 @@ function startAdTick() {
             adTickSlow = hidden;
             clearInterval(adTick);
             adTick = setInterval(adTickFn, hidden ? AD_TICK_SLOW : AD_TICK_FAST);
+            if (!hidden) handleAds(true);
         }, { passive: true });
     }
 }
 
 function stopAdTick() {
+    syncPageObserver();
     if (!adTick) return;
     clearInterval(adTick);
     adTick = null;
 }
 
-function stopObserver() {
-    clearTimeout(debounceTimer);
-}
-
+// Chỉ ghi nhận thay đổi, không giữ node hay chạy truy vấn trong từng callback.
+let pageObserver = null;
+let bannerDirty = true, shoppingDirty = true;
+const PAGE_RECHECK_MS = 8000;
 let lastBannerScanAt = 0;
 let lastShoppingScanAt = 0;
+
+function markPageChanged() {
+    bannerDirty = shoppingDirty = true;
+}
+
+function syncPageObserver() {
+    if (!isEnabled || (!settings.blockBanner && settings.blockShopping === false)) {
+        if (pageObserver) pageObserver.disconnect();
+        pageObserver = null;
+        return;
+    }
+    if (pageObserver || typeof MutationObserver === "undefined") return;
+    pageObserver = new MutationObserver(records => {
+        if (bannerDirty && shoppingDirty) return;
+        for (const record of records) {
+            if (record.type === "attributes") {
+                if (record.attributeName === "class") {
+                    if (!shoppingDirty && record.target.matches(SHOPPING_CLASSES)) shoppingDirty = true;
+                    continue;
+                }
+                markPageChanged();
+                return;
+            }
+            // Bỏ qua thay đổi chỉ có chữ (đồng hồ phát, phụ đề).
+            for (const node of record.addedNodes) {
+                if (node.nodeType === 1) { markPageChanged(); return; }
+            }
+            if (!shoppingDirty && hiddenShoppingEls.size) {
+                for (const node of record.removedNodes) {
+                    if (node.nodeType === 1) { shoppingDirty = true; break; }
+                }
+            }
+        }
+    });
+    pageObserver.observe(document, {
+        childList: true, subtree: true, attributes: true,
+        attributeFilter: ["id", "target-id", "class"],
+    });
+}
 
 function handleAds(forceFullScan) {
     if (!isEnabled || isWhitelisted()) return;
@@ -497,17 +541,21 @@ function handleAds(forceFullScan) {
         }
         if (settings.blockBanner && document.visibilityState !== "hidden") {
             const now = Date.now();
-            if (forceFullScan || now - lastBannerScanAt >= 1200) {
+            const interval = bannerDirty || !pageObserver || hasExtraBanners ? 1200 : PAGE_RECHECK_MS;
+            if (forceFullScan || now - lastBannerScanAt >= interval) {
                 lastBannerScanAt = now;
                 hideCompanionAds();
+                bannerDirty = false;
             }
         }
         // Quảng cáo mua sắm: quét thường xuyên hơn vì YouTube render muộn (panel/sticker)
         if (settings.blockShopping !== false) {
             const now = Date.now();
-            if (forceFullScan || now - lastShoppingScanAt >= 600) {
+            const interval = shoppingDirty || !pageObserver || hasExtraShopping ? 600 : PAGE_RECHECK_MS;
+            if (forceFullScan || now - lastShoppingScanAt >= interval) {
                 lastShoppingScanAt = now;
                 hideShoppingAds();
+                shoppingDirty = false;
             }
         }
     } catch (error) {
@@ -582,6 +630,8 @@ const SHOPPING_SELECTORS = [
     ".carousel-offer-url-container",
 ];
 const SHOPPING_SELECTOR_STR = SHOPPING_SELECTORS.join(",");
+const SHOPPING_CLASSES = SHOPPING_SELECTORS.filter(s => s.startsWith(".")).join(",");
+let hasExtraShopping = false;
 let SHOPPING_SELECTORS_REMOTE = [];
 // Các node đã bị ta ẩn bằng inline style — cần nhớ lại để KHÔI PHỤC khi người dùng tắt setting.
 // Lưu cả !important để không làm thay đổi bố cục khi YouTube dùng lại thẻ.
@@ -589,16 +639,11 @@ const hiddenShoppingEls = new Map();
 
 // Selector bổ sung từ cấu hình từ xa (YouTube đổi tên class → sửa trong release/remote-config.json)
 function applyRemoteShopping(list) {
-    if (!Array.isArray(list)) return;
-    const extra = [];
-    for (const raw of list.slice(0, 100)) {
-        const sel = String(raw || "").trim();
-        if (!sel || sel.length > 200 || /[{}<>]/.test(sel)) continue;
-        if (SHOPPING_SELECTORS.includes(sel) || extra.includes(sel)) continue;
-        try { document.createDocumentFragment().querySelector(sel); } catch { continue; }
-        extra.push(sel);
-    }
+    const extra = [...new Set(cleanSelectors(list))].filter(s => !SHOPPING_SELECTORS.includes(s));
     SHOPPING_SELECTORS_REMOTE = extra;
+    // Các selector chỉ dựa vào target-id đã được observer bao phủ.
+    // Với thuộc tính tùy chỉnh khác, giữ nhịp quét cũ để không bỏ sót.
+    hasExtraShopping = extra.some(s => !/^ytd-engagement-panel-section-list-renderer\[target-id[\^*$]?=['"][\w-]+['"]\]$/.test(s));
 }
 
 function shoppingSelectorStr() {

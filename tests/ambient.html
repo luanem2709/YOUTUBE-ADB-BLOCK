@@ -32,6 +32,12 @@ document.getElementById("movie_player").getPlaybackRate = () => 1;
 // playVideo rỗng: tính năng "chống pause" không tự phát lại khi test bấm dừng (không có thao tác người dùng thật)
 document.getElementById("movie_player").playVideo = () => {};
 // Đếm số lần vẽ
+let tabState = "visible";
+Object.defineProperty(Document.prototype, "visibilityState", { configurable: true, get: () => tabState });
+function switchTab(state) {
+  tabState = state;
+  document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+}
 let draws = 0;
 const origDraw = CanvasRenderingContext2D.prototype.drawImage;
 CanvasRenderingContext2D.prototype.drawImage = function (...a) { if (this.canvas && this.canvas.classList.contains("fg-ambient")) draws++; return origDraw.apply(this, a); };
@@ -77,6 +83,22 @@ function pixel() {
   await sleep(1000);
   const perSec = draws - d0;
   check("A8 tan suat ve ~10 khung/giay (tiet kiem CPU)", perSec >= 7 && perSec <= 13, `${perSec}/s`);
+
+  switchTab("hidden");
+  let before = draws;
+  await sleep(1000);
+  check("A8b tab an dung ve ngay", draws === before, "draws=" + (draws - before));
+  switchTab("visible");
+  await sleep(600);
+  check("A8c quay lai ve tiep", draws > before);
+  pi.style.transform = "translateY(-3000px)";
+  await sleep(450);
+  before = draws;
+  await sleep(1000);
+  check("A8d ngoai man hinh dung ve", draws === before, "draws=" + (draws - before));
+  pi.style.transform = "";
+  await sleep(600);
+  check("A8e tro lai man hinh ve tiep", draws > before);
 
   v.pause();
   await sleep(600);

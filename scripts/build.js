@@ -30,7 +30,7 @@ const include = [
     "stats.html",
     "stats.css",
     "stats.js",
-    "images",
+    ...require("./extension-images"),
     "rules",
     "_locales",
     "PRIVACY.md",
@@ -38,15 +38,8 @@ const include = [
 
 fs.mkdirSync(path.join(root, "dist"), { recursive: true });
 
-// Don goi build cu (khac phien ban hien tai) de dist/ khong bi nham sai
-const distDir = path.join(root, "dist");
-for (const f of fs.readdirSync(distDir)) {
-    if (!f.endsWith(".zip")) continue;
-    if (f.includes("v" + manifest.version)) continue;
-    fs.rmSync(path.join(distDir, f), { force: true });
-    console.log("  [xoa goi cu] " + f);
-}
-
+// Tạo lại ZIP để không giữ tài nguyên thừa khi build lại cùng phiên bản.
+if (fs.existsSync(outPath)) fs.unlinkSync(outPath);
 if (process.platform === "win32") {
     const staging = path.join(root, "dist", "_staging");
     if (fs.existsSync(staging)) fs.rmSync(staging, { recursive: true });
@@ -63,7 +56,6 @@ if (process.platform === "win32") {
         }
     });
 
-    if (fs.existsSync(outPath)) fs.unlinkSync(outPath);
     execSync(
         `powershell -NoProfile -Command "Compress-Archive -Path '${staging}\\*' -DestinationPath '${outPath}' -Force"`,
         { stdio: "inherit" }
@@ -73,4 +65,14 @@ if (process.platform === "win32") {
     execSync(`cd "${root}" && zip -r "${outPath}" ${include.join(" ")}`, { stdio: "inherit" });
 }
 
+// Giữ các bản trước ngoài danh sách ZIP phát hành, không đụng tới ZIP khác.
+const dist = path.dirname(outPath);
+for (const file of fs.readdirSync(dist)) {
+    const match = /^funnygame-(?:adblock|mobile|safari-source)-v([\d.]+)\.zip$/.exec(file);
+    if (!match || match[1] === manifest.version) continue;
+    const archive = path.join(dist, "archive");
+    fs.mkdirSync(archive, { recursive: true });
+    const dest = path.join(archive, file);
+    if (!fs.existsSync(dest)) fs.renameSync(path.join(dist, file), dest);
+}
 console.log("Đã tạo:", outPath);

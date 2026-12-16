@@ -166,9 +166,24 @@ window.FunnyLicense = {
     const breakdown = _store.statsBreakdown || {};
     check("S9 dem so quang cao mua sam vao thong ke", (breakdown.shopping || 0) > 0, "shopping=" + breakdown.shopping);
 
+    const batch = document.createElement("div");
+    batch.innerHTML = '<ytd-product-list-renderer style="display:flex!important"></ytd-product-list-renderer>'.repeat(200);
+    document.body.appendChild(batch);
+    hideShoppingAds();
+    const held = () => [...batch.children].filter(el => hiddenShoppingEls.has(el)).length;
+    check("S9a da xu ly 200 the", held() === 200);
+    batch.remove();
+    await sleep(1100);
+    check("S9b giai phong the sau khi go", held() === 0, "held=" + held());
+    const recycled = batch.firstElementChild;
+    document.body.appendChild(recycled);
+    hideShoppingAds();
+    check("S9c an lai the tai su dung", recycled.style.display === "none");
+
     // --- 5. Tắt setting → class phải được gỡ, phần tử hiện lại ---
     await chrome.storage.local.set({ settings: { blockOverlay: true, blockBanner: true, blockAntiAdblock: true, blockShopping: false } });
     await sleep(600);
+    check("S9d khoi phuc display va priority", recycled.style.display === "flex" && recycled.style.getPropertyPriority("display") === "important");
     check("S10 tat setting -> go class 'fg-no-shopping'", !html.classList.contains("fg-no-shopping"), `cls="${html.className}"`);
     check("S11 tat setting -> san pham hien lai", visible("shopPanel") && visible("shopCard"), `panel=${visible("shopPanel")} card=${visible("shopCard")}`);
 

@@ -51,6 +51,8 @@ const required = [
     "content-yt-net.js",
     "popup.html", "popup.js", "options.html", "options.js",
     "stats.html", "stats.js", "rules/dnr_rules.json",
+    "images/icon32.png", "images/icon48.png", "images/icon128.png",
+    "images/logo.gif", "images/fg-logo-yt.png",
 ];
 
 for (const z of zips) {
@@ -61,6 +63,9 @@ for (const z of zips) {
 
     const locales = names.filter((n) => n.includes("_locales"));
     check("B2b " + z + " — co _locales", locales.length > 0, locales.join(", "));
+    check("B2c " + z + " — chi dong goi logo can thiet",
+        !names.includes("images/logo.png") &&
+        names.includes("images/fg-logo-ios.png") === z.startsWith("funnygame-safari-source-"));
 
     const secrets = names.filter((n) => /\.pem$|\.key$|private/i.test(n));
     check("B3 " + z + " — khong lo khoa rieng", secrets.length === 0, secrets.join(", "));
@@ -73,11 +78,8 @@ for (const z of zips) {
         check("B4 " + z + " — manifest hop le", !!m && m.manifest_version === 3, m ? "v" + m.version : "khong parse duoc");
         check("B5 " + z + " — manifest khop ban goc", !!m && m.version === JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8")).version);
     }
-}
 
-// Du lieu demo (previewData) chi duoc dung khi co ?preview — khong duoc lo ra khi mo binh thuong
-for (const z of zips) {
-    const names = listZip(path.join(dist, z)).map((f) => f.replace(/\\/g, "/"));
+    // Du lieu demo chi duoc dung khi co ?preview.
     if (!names.some((n) => n.endsWith("stats.js"))) continue;
     const src = readZipEntry(path.join(dist, z), "stats.js");
     // previewData() phai duoc guard bang ?preview

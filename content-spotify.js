@@ -148,7 +148,7 @@
             chrome.storage.onChanged.addListener((changes, area) => {
                 if (area !== "local") return;
                 if (changes.enabled || changes.licenseToken || changes.licenseSig || changes.licenseKey || changes.settings || changes.remoteConfig) {
-                    loadSettings();
+                    loadSettings(syncMonitoring);
                 }
             });
         } catch { /* ignore */ }
@@ -337,7 +337,7 @@
         if (!isEnabled || !blockSpotify) {
             if (adActive) { restorePlayback(); adActive = false; }
             const now = Date.now();
-            if (now - lastLicensePostAt > 2000) {
+            if (now - lastLicensePostAt >= 2000) {
                 lastLicensePostAt = now;
                 postLicense();
             }
@@ -442,14 +442,28 @@
         });
     }
 
-    function start() {
-        watchSettings();
-        postLicense();
-        setInterval(() => {
+    let monitorTimer = null;
+    function syncMonitoring() {
+        clearInterval(monitorTimer);
+        clearTimeout(debounceTimer);
+        if (!isEnabled || !blockSpotify) {
+            if (observer) observer.disconnect();
+            observer = null;
+            cachedBar = null;
+            tick(); // Khôi phục phát nhạc ngay khi tắt.
+            monitorTimer = setInterval(tick, 2100);
+            return;
+        }
+        attachObserver();
+        monitorTimer = setInterval(() => {
             if (!cachedBar || !cachedBar.isConnected) attachObserver();
             tick();
         }, 300);
-        attachObserver();
+    }
+
+    function start() {
+        watchSettings();
+        syncMonitoring();
     }
 
     loadSettings(start);

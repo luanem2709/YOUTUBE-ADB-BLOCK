@@ -1141,8 +1141,7 @@
     let lastRecoveredVid = "";
     let lastRecoveredAt = 0;
 
-    function recoverFromPlaybackError() {
-        const player = mainPlayer();
+    function recoverFromPlaybackError(player) {
         if (!player) return;
         const errEl = player.querySelector(".ytp-error");
         if (!errEl || !isVisibleEl(errEl)) return;
@@ -1289,14 +1288,12 @@
         return btn;
     }
 
-    function ensurePipButton() {
-        const existing = document.querySelectorAll(".fg-pip-button");
+    function ensurePipButton(player) {
         const want = allowLicense && fgSettings.pipButton !== false && pipSupported();
         if (!want) {
-            existing.forEach((b) => b.remove());
+            document.querySelectorAll(".fg-pip-button").forEach((b) => b.remove());
             return;
         }
-        const player = mainPlayer();
         const ctrls = player && player.querySelector(".ytp-right-controls");
         if (!ctrls || ctrls.querySelector(".fg-pip-button")) return;
         ctrls.insertBefore(buildPipButton(), ctrls.firstChild);
@@ -1380,9 +1377,9 @@
     let sb = { vid: "", segments: [], skipped: new Set() };
     let sbRequestedVid = "";
 
-    function maybeRequestSponsor() {
+    function maybeRequestSponsor(player) {
         if (!allowLicense || fgSettings.sponsorBlock === false || !isWatchPage()) return;
-        const vid = currentVideoId(mainPlayer());
+        const vid = currentVideoId(player);
         if (!vid || vid === sbRequestedVid) return;
         sbRequestedVid = vid;
         sb = { vid, segments: [], skipped: new Set() };
@@ -1560,13 +1557,12 @@
         return btn;
     }
 
-    function ensureJumpButton() {
+    function ensureJumpButton(player) {
         const want = allowLicense && fgSettings.jumpAhead !== false && isWatchPage();
         if (!want) {
             document.querySelectorAll(".fg-jump-button").forEach((b) => b.remove());
             return;
         }
-        const player = mainPlayer();
         const ctrls = player && player.querySelector(".ytp-right-controls");
         if (!ctrls || ctrls.querySelector(".fg-jump-button")) return;
         ctrls.insertBefore(buildJumpButton(), ctrls.firstChild);
@@ -1605,8 +1601,13 @@
             document.documentElement.hasAttribute("dark") && !document.fullscreenElement;
     }
 
-    function teardownAmbient() {
+    function stopAmbientDrawing() {
         if (amb.timer) clearInterval(amb.timer);
+        amb.timer = null;
+    }
+
+    function teardownAmbient() {
+        stopAmbientDrawing();
         if (amb.ro) amb.ro.disconnect();
         if (amb.canvas) amb.canvas.remove();
         document.documentElement.classList.remove("fg-ambient-on");
@@ -1634,6 +1635,10 @@
             visibility: "visible",
         };
         for (const k in next) if (st[k] !== next[k]) st[k] = next[k];
+        // Tính cả phần ánh sáng lan ra ngoài player, dùng lại phép đo ở trên.
+        const margin = pr.height * AMB_SPREAD_Y + 72;
+        return pr.bottom + margin > 0 && pr.top - margin < window.innerHeight &&
+            right + 72 > 0 && left - 72 < vw;
     }
 
     function drawAmbient(alpha) {
@@ -1647,11 +1652,11 @@
         } catch { /* khung hình chưa sẵn sàng */ }
     }
 
-    function ensureAmbient() {
+    function ensureAmbient(player = mainPlayer()) {
         if (!ambientWanted()) { if (amb.canvas) teardownAmbient(); return; }
-        const player = mainPlayer();
         if (!player) { if (amb.canvas) teardownAmbient(); return; }
         if (amb.canvas && (amb.player !== player || !amb.canvas.isConnected)) teardownAmbient();
+        if (realVisibility() !== "visible") { stopAmbientDrawing(); return; }
 
         if (!amb.canvas) {
             const canvas = document.createElement("canvas");
@@ -1671,13 +1676,13 @@
         if (!document.documentElement.classList.contains("fg-ambient-on")) {
             document.documentElement.classList.add("fg-ambient-on");
         }
-        layoutAmbient();
+        if (!layoutAmbient()) { stopAmbientDrawing(); return; }
 
         const video = playerVideo(player);
-        const playing = !!video && !video.paused && !video.ended && realVisibility() === "visible";
+        const playing = !!video && !video.paused && !video.ended;
         if (!amb.drew && video && video.readyState >= 2) drawAmbient(1); // khung đầu tiên (kể cả khi đang dừng)
         if (playing && !amb.timer) amb.timer = setInterval(() => drawAmbient(0.3), 100);
-        if (!playing && amb.timer) { clearInterval(amb.timer); amb.timer = null; } // giữ khung cuối, không tốn CPU
+        if (!playing) stopAmbientDrawing();
     }
 
     window.addEventListener("resize", () => layoutAmbient(), { passive: true });
@@ -1893,18 +1898,24 @@
 
     function runMainLoop() {
         scanPlayers();
-        ensurePipButton();
-        ensureJumpButton();
-        ensureAmbient();
-        applyQuality(mainPlayer());
-        maybeRequestSponsor();
-        if (allowLicense && !isWhitelistedChannel) recoverFromPlaybackError();
+        // Chỉ dùng chung trong một lượt, vì YouTube có thể thay player khi điều hướng.
+        const player = mainPlayer();
+        ensurePipButton(player);
+        ensureJumpButton(player);
+        ensureAmbient(player);
+        applyQuality(player);
+        maybeRequestSponsor(player);
+        if (allowLicense && !isWhitelistedChannel) recoverFromPlaybackError(player);
         // Tự điều chỉnh tần suất theo trạng thái hiện tại (tab vừa ẩn/hiện).
         refreshLoopRate();
     }
 
     scheduleLoop();
-    onRealVisibilityChange(() => scheduleLoop());
+    onRealVisibilityChange(() => {
+        scheduleLoop();
+        if (realVisibility() === "visible") ensureAmbient();
+        else stopAmbientDrawing();
+    });
 
     setInterval(() => {
         if (!allowLicense || isWhitelistedChannel || !fgSettings.blockAntiAdblock) return;

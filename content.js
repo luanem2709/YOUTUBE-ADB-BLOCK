@@ -584,7 +584,7 @@ const SHOPPING_SELECTORS = [
 const SHOPPING_SELECTOR_STR = SHOPPING_SELECTORS.join(",");
 let SHOPPING_SELECTORS_REMOTE = [];
 // Các node đã bị ta ẩn bằng inline style — cần nhớ lại để KHÔI PHỤC khi người dùng tắt setting.
-// Map: node -> giá trị inline "display" gốc của YouTube (null nếu không có) để khôi phục đúng.
+// Lưu cả !important để không làm thay đổi bố cục khi YouTube dùng lại thẻ.
 const hiddenShoppingEls = new Map();
 
 // Selector bổ sung từ cấu hình từ xa (YouTube đổi tên class → sửa trong release/remote-config.json)
@@ -608,14 +608,20 @@ function shoppingSelectorStr() {
 }
 
 function hideShoppingAds() {
+    // Dọn trong lượt quét có sẵn, tránh giữ cả cây DOM của các video trước.
+    for (const el of hiddenShoppingEls.keys()) {
+        if (!el.isConnected) restoreShoppingElement(el);
+    }
     const nodes = document.querySelectorAll(shoppingSelectorStr());
     for (let i = 0; i < nodes.length; i++) {
         const el = nodes[i];
         if (hiddenElements.has(el)) continue;
         hiddenElements.add(el);
         // Nhớ lại display gốc của YouTube để khôi phục chính xác khi tắt setting
-        const origDisplay = el.style.getPropertyValue("display");
-        hiddenShoppingEls.set(el, origDisplay || null);
+        hiddenShoppingEls.set(el, {
+            display: el.style.getPropertyValue("display"),
+            priority: el.style.getPropertyPriority("display"),
+        });
         el.style.setProperty("display", "none", "important");
         incrementBlockCount("shopping");
     }
@@ -623,18 +629,17 @@ function hideShoppingAds() {
 
 // Gỡ inline style đã đặt khi ẩn — dùng khi người dùng TẮT setting "Quảng cáo mua sắm".
 // Nếu không gỡ, các node đã ẩn vẫn ẩn mãi dù setting đã tắt (lỗi không hoàn tác được).
-function restoreShoppingAds() {
-    for (const [el, origDisplay] of [...hiddenShoppingEls]) {
-        if (!el.isConnected) { hiddenShoppingEls.delete(el); continue; }
-        if (origDisplay) {
-            el.style.setProperty("display", origDisplay);
-        } else {
-            el.style.removeProperty("display");
-        }
-        // Xoá khỏi hiddenElements để lần quét sau có thể ẩn lại nếu setting bật
-        hiddenElements.delete(el);
+function restoreShoppingElement(el) {
+    const { display, priority } = hiddenShoppingEls.get(el);
+    if (el.style.display === "none" && el.style.getPropertyPriority("display") === "important") {
+        el.style.setProperty("display", display, priority);
     }
-    hiddenShoppingEls.clear();
+    hiddenElements.delete(el);
+    hiddenShoppingEls.delete(el);
+}
+
+function restoreShoppingAds() {
+    for (const el of hiddenShoppingEls.keys()) restoreShoppingElement(el);
 }
 
 let persistTimer = null;

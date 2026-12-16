@@ -32,7 +32,7 @@ const include = [
     "stats.html",
     "stats.css",
     "stats.js",
-    "images",
+    ...require("./extension-images"),
     "rules",
     "_locales",
     "PRIVACY.md",
